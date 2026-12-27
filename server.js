@@ -24,6 +24,7 @@ const server = http.createServer((q, r) => {
   const u = q.url.split('?')[0];
   const send_file = (type, body) => { r.writeHead(200, { 'Content-Type': type }); r.end(body); };
   if (u === '/manifest.json') return send_file('application/manifest+json; charset=utf-8', MANIFEST);
+  if (u === '/apk') return send_file('text/html; charset=utf-8', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD + '<title>جزيرة الصمود</title></head><body><a href="/">افتح اللعبة</a><script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script></body></html>');
   if (u === '/sw.js') return send_file('text/javascript', SW);
   if (ICONS[u]) return send_file('image/png', ICONS[u]);
   if (q.url === '/counts') {
