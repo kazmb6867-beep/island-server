@@ -3713,13 +3713,13 @@ var joined = 0;
     for (const k in calls) {
       const o = who(k), tx_ = (_b = (_a = calls[k]) == null ? void 0 : _a.peerConnection) == null ? void 0 : _b.getSenders()[0];
       if (!tx_ || !mic) continue;
-      const ok = o && dist(o) <= RANGE && (vm == "all" || !!P2P.tm && o.tm === P2P.tm), want = ok ? mic.getAudioTracks()[0] : null;
+      const ok = vm == "all" ? !o || dist(o) <= RANGE : !!(o && P2P.tm && o.tm === P2P.tm), want = ok ? mic.getAudioTracks()[0] : null;
       if (tx_.track !== want) tx_.replaceTrack(want).catch(() => {
       });
     }
     for (const a of ears) {
       const o = who(a.pid), d = o ? dist(o) : 1e9;
-      a.volume = d <= RANGE ? Math.min(1, 1.2 - d / RANGE) : 0;
+      a.volume = !o ? 1 : d <= RANGE ? Math.max(0.15, Math.min(1, 1.2 - d / RANGE)) : 0;
       if (a.paused && a.srcObject) a.play().catch(() => {
       });
     }
@@ -4009,7 +4009,7 @@ var joined = 0;
     }
   } catch (e) {
   }
-  const RANGE = 30, who = (pid) => Object.values(others).find((o) => o.pid === pid), dist = (o) => Math.hypot(o.x - S.x, o.z - S.z);
+  const RANGE = 80, who = (pid) => Object.values(others).find((o) => o.pid === pid), dist = (o) => Math.hypot(o.x - S.x, o.z - S.z);
   setInterval(() => {
     if (vm == "team" && !P2P.tm) setMode("all");
     gate2();
@@ -7226,7 +7226,7 @@ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVer
 var mat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
 var hm=handModel;handModel=function(){var before=shown;hm.apply(this,arguments);if(held!='rock'||before===shown)return;
  hand.children.forEach(function(c){if(c.geometry!==G.box)c.visible=false});
- var m=new THREE.Mesh(geo,mat);m.position.set(.31,-.24,-.84);m.scale.set(.16,.13,.14);m.rotation.set(.4,.7,.2);hand.add(m)};
+ var m=new THREE.Mesh(geo,mat);m.position.set(.31,-.24,-.84);m.scale.set(.095,.08,.085);m.rotation.set(.4,.7,.2);hand.add(m)};
 shown=null;
 /* graphics */
 scene.add(new THREE.HemisphereLight(0xcfe6ff,0x6b5a3a,.18));ren.domElement.style.filter='saturate(1.15) contrast(1.06)';
@@ -7376,7 +7376,7 @@ carBag=function(r){cb.apply(this,arguments);
 /* وضع الأجهزة الضعيفة */
 window.LITE=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
 var set=ren.setPixelRatio,last=ren.getPixelRatio();
-ren.setPixelRatio=function(p){last=p;set.call(ren,Math.min(p,window.LITE?.55:1.5))};
+ren.setPixelRatio=function(p){last=p;set.call(ren,Math.min(p,window.LITE?.55:2))};
 function lite(){window.LITE=true;ren.domElement.style.filter='none';ren.setPixelRatio(last)}
 if(window.LITE)lite();else ren.setPixelRatio(last);
 /* المجسمات المخفية البعيدة لا تُحسب كل إطار */
@@ -7386,7 +7386,7 @@ setInterval(function(){for(var i=0;i<res.length;i++){var g=res[i].g;if(g.updateM
 /* تفعيل تلقائي إذا كان الأداء ضعيفاً */
 var n=0,t0=performance.now(),slow=0;
 (function tick(t){requestAnimationFrame(tick);n++;if(t-t0<3000)return;var f=n*1000/(t-t0);n=0;t0=t;
- if(!window.LITE&&!document.hidden&&f>5){slow=f<35?slow+1:0;if(slow>1)lite()}})(t0);
+ if(!window.LITE&&+document.getElementById('gfx').value<1.5&&!document.hidden&&f>5){slow=f<35?slow+1:0;if(slow>1)lite()}})(t0);
 })();</script>
 <script>(function(){
 /* شمعة عند دخول العالم */
@@ -7702,4 +7702,45 @@ function showCounts() {
 const poll = () => fetch("/counts").then((r) => r.json()).then((d) => { CNT = d; showCounts(); }).catch(() => {});
 setInterval(poll, 3000); setInterval(showCounts, 300); poll();
 </script>
+<script>(function(){
+var sel=document.getElementById('gfx');if(!sel)return;
+var o=sel.options,LOW=+o[0].value,HIGH=+o[o.length-1].value,cur=null,key='surv-gfx-auto';
+/* الأجهزة الضعيفة تبدأ على منخفض مرة واحدة */
+try{if(window.LITE&&!localStorage.getItem(key)){localStorage.setItem(key,1);sel.value=o[0].value;sel.dispatchEvent(new Event('change'))}}catch(e){}
+var fill=new THREE.AmbientLight(0xfff1dc,0);scene.add(fill);
+var sh=sun.shadow;sh.mapSize.set(1024,1024);var c=sh.camera;c.left=c.bottom=-22;c.right=c.top=22;c.far=140;sh.bias=-.0015;scene.add(sun.target);
+function level(){var v=+sel.value;return v<=LOW?0:v>=HIGH?2:1}
+function apply(){var l=level();
+ window.LITE=l==0;
+ ren.shadowMap.enabled=l==2;ren.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=l==2;
+ ren.toneMapping=l==2?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;ren.toneMappingExposure=1.25;
+ cam.far=[55,120,200][l];cam.updateProjectionMatrix();
+ if(scene.fog){scene.fog.near=[18,45,70][l];scene.fog.far=[52,115,195][l]}
+ if(typeof grass!='undefined')grass.visible=l>0;
+ ren.setPixelRatio([.5,1,Math.min(devicePixelRatio,2)][l]);
+ scene.traverse(function(m){if(m.material)[].concat(m.material).forEach(function(x){x.needsUpdate=true})})}
+function shadows(){if(level()<2)return;scene.traverse(function(m){if(m.isMesh&&!m.isInstancedMesh&&!m.material.transparent)m.castShadow=m.receiveShadow=true})}
+/* 0 خارج، 1 سقف فيه فتحة، 2 مسقوف بالكامل */
+function indoor(){if(!window.covered||!covered())return 0;
+ var y=H(S.x,S.z)+(window.JY||0)+liftY(),top=built.filter(function(b){return /roof|floor/.test(b.k)&&b.k!='basefloor'&&b.g3&&b.g3.position.y>y+1.5}),
+ walls=built.filter(function(b){return /wall|door|window/.test(b.k)&&b.g3&&Math.abs(b.g3.position.y-y)<3}),
+ first=top.find(function(b){return Math.abs(b.x-S.x)<=1.65&&Math.abs(b.z-S.z)<=1.65});if(!first)return 2;
+ var q=[[first.x,first.z]],seen={};seen[first.x+','+first.z]=1;
+ while(q.length){var p=q.pop();for(var d of [[3.3,0],[-3.3,0],[0,3.3],[0,-3.3]]){
+  var x=p[0]+d[0],z=p[1]+d[1],k=x.toFixed(1)+','+z.toFixed(1),mx=p[0]+d[0]/2,mz=p[1]+d[1]/2;
+  if(seen[k]||walls.some(function(w){return Math.hypot(w.x-mx,w.z-mz)<.8}))continue;seen[k]=1;
+  var n=top.find(function(b){return Math.hypot(b.x-x,b.z-z)<.8});
+  if(!n||Object.keys(seen).length>40)return 1;q.push([n.x,n.z])}}
+ return 2}
+var state=0,f='';
+setInterval(function(){
+ if(level()!==cur){cur=level();apply();shadows()}
+ state=indoor();
+ var nf=(cur?'saturate(1.12) contrast(1.04) ':'')+(state==2?'brightness(.82)':state==1?'brightness(.95)':'');
+ if(nf!=f)ren.domElement.style.filter=f=nf||'none'},400);
+setInterval(shadows,2500);
+(function tick(){requestAnimationFrame(tick);
+ fill.intensity+=((state==2?.28:state==1?.38:0)-fill.intensity)*.08;
+ if(cur==2){sun.position.set(S.x+18,32,S.z+8);sun.target.position.set(S.x,0,S.z)}})();
+})();</script>
 </body></html>
