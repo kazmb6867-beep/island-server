@@ -25,6 +25,7 @@ const server = http.createServer((q, r) => {
   const send_file = (type, body) => { r.writeHead(200, { 'Content-Type': type }); r.end(body); };
   if (u === '/manifest.json') return send_file('application/manifest+json; charset=utf-8', MANIFEST);
   if (u === '/apk') return send_file('text/html; charset=utf-8', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD + '<title>جزيرة الصمود</title></head><body><a href="/">افتح اللعبة</a><script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script></body></html>');
+  if (u === '/.well-known/assetlinks.json') return send_file('application/json', '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"app.railway.up.island_server_production_6c424ea6.twa","sha256_cert_fingerprints":["6B:A5:04:89:1F:EF:C5:8E:FC:9A:8A:80:39:11:A8:D1:1D:2A:40:D8:7B:5E:CE:C8:49:49:15:10:30:B0:13:4E"]}}]');
   if (u === '/sw.js') return send_file('text/javascript', SW);
   if (ICONS[u]) return send_file('image/png', ICONS[u]);
   if (q.url === '/counts') {
