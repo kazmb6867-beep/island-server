@@ -229,6 +229,7 @@ function onStreet(x,z){return false}
 function NOSPAWN(x,z){return Math.hypot(x,z)<8}
 const ROAD=[[-100, -274], [-46, -249], [11, -275], [73, -256], [132, -247], [162, -203], [228, -175], [297, -151], [317, -110], [313, -46], [281, 21], [240, 93], [234, 153], [189, 206], [174, 296], [132, 343], [61, 359], [-11, 343], [-43, 296], [-37, 242], [-70, 232], [-130, 242], [-184, 176], [-207, 87], [-225, -20], [-247, -104], [-231, -217], [-184, -244]];
 /* منطقة الأمان: المدينة التي في وسط الخريطة */
+let ngT=0;function NOGUN(){if(!SAFE(S.x,S.z))return false;if(Date.now()-ngT>2000){ngT=Date.now();say("🛡 ممنوع استعمال السلاح في منطقة الأمان")}return true}
 function SAFE(x,z){return Math.abs(x)<=28&&Math.abs(z)<=28}
 const RTOWNS=[[-112, -256], [313, -44], [-175, 180], [162, 311]];
 const ROAD2=[[-225,-20],[-150,-55],[-80,-28],[-34,0],[34,0],[90,34],[165,4],[281,21]]; function roadDist(x,z){let best=1e9;for(let i=0;i<ROAD.length;i++){const [ax,az]=ROAD[i],[bx,bz]=ROAD[(i+1)%ROAD.length],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t));}for(let i=1;i<ROAD2.length;i++){const [ax,az]=ROAD2[i-1],[bx,bz]=ROAD2[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t));}return best;}
@@ -683,6 +684,7 @@ function uiSoon() {
   }, 150);
 }
 function shoot() {
+  if (NOGUN()) return;
   const g = GUN[held];
   if (rl > 0) return;
   if (!(S.mag[held] > 0)) {
@@ -731,7 +733,7 @@ function shoot() {
   pitch = Math.min(1.2, pitch + g[5] * 0.012);
   uiSoon();
 }
-function throwNade() {
+function throwNade() { if (NOGUN()) return;
   cool = 1;
   inv.grenade--;
   const m = M3.grenade.clone();
@@ -1765,6 +1767,9 @@ function liftY() {
 }
 const SOL = { wood: 0.7, stone: 1, ore: 1, sore: 1, hore: 1, barrel: 0.6, crate: 1.8 }, BS = { furnace: 0.8, tc: 0.7, pillar: 0.5 };
 function solid(x, z) {
+  const inBox = (px, pz, a, b, w, d) => Math.abs(px - a) < w && Math.abs(pz - b) < d;
+  if ([[-19, -17], [19, -17], [-19, 17], [19, 17], [0, 21]].some(([a, b]) => inBox(x, z, a, b, 3.35, 2.85) && !inBox(S.x, S.z, a, b, 3.35, 2.85))) return true;
+  if ([-10, 10].some((a) => inBox(x, z, a, -17, 1.2, 0.55) && !inBox(S.x, S.z, a, -17, 1.2, 0.55))) return true;
   const hit = (px, pz, r) => {
     const d = Math.hypot(x - px, z - pz);
     return d < r && d < Math.hypot(S.x - px, S.z - pz);
@@ -2399,6 +2404,7 @@ function attack() {
     cool = 0.5;
     return confirmBuild();
   }
+  if ((GUN[held] || MEL[held] && !/^(axe|pick|hammer|rock)/.test(held) || /^(spear|bow|tnt|c4|grenade)$/.test(held)) && NOGUN()) return;
   if (GUN[held]) return shoot();
   if (held == "grenade" && inv.grenade) return throwNade();
   if (held == "tnt") {
@@ -2767,8 +2773,12 @@ function use(k) {
     S.food = Math.min(100, S.food + 8);
     S.water = Math.min(100, S.water + 5);
   } else if (k == "bandage" || k == "patch" || k == "medkit") {
+    const wait = 3000 - (performance.now() - (window.healAt ?? -3000));
+    if (wait > 0) return say("انتظر " + Math.ceil(wait / 1000) + " ثوانٍ للعلاج مرة أخرى");
+    if (S.hp + (window.healPool || 0) >= 100) return say("صحتك ممتلئة");
+    window.healAt = performance.now();
     inv[k]--;
-    S.hp = Math.min(100, S.hp + { bandage: 20, patch: 45, medkit: 100 }[k]);
+    window.healPool = Math.min(100 - S.hp, (window.healPool || 0) + { bandage: 20, patch: 45, medkit: 100 }[k]);
   } else held = held == k ? "" : k;
   if (["furnace", "bed", "tc", "chest", "bigbox", "ltable", "turret", "aa", "solar", "windmill", "splitter", "efurnace", "lamp", "breaker", "ecandle", "battery"].includes(k)) preview(held ? k : "");
   else if (["furnace", "bed", "tc", "chest", "bigbox", "ltable", "turret", "aa", "solar", "windmill", "splitter", "efurnace", "lamp", "breaker", "ecandle", "battery"].includes(gk)) preview("");
@@ -2958,13 +2968,13 @@ let sel = "hammer", cat = 0;
 const CAT = [["🔫 نارية", Object.keys(GUN)], ["🔸 ذخيرة", [...Object.keys(AMMO), "arrow"]], ["🗡 بيضاء", [...Object.keys(MEL), "spear", "bow", "tnt"]], ["🛠 أدوات", ["hammer", "axe", "pick"]], ["📦 أغراض", ["furnace", "bed", "tc", "chest", "bigbox", "lock", "codelock"]], ["🧵 متفرقات", ["cloth", "bandage", "patch", "medkit", "powder", "fuel", "rope", "tarp"]]];
 const ARM = {}, PARTS = ["head", "body", "legs", "feet"], PN = ["خوذة", "تشست بليد", "بنطلون", "بوت"], SHARE = [0.25, 0.4, 0.25, 0.1], EM = ["⛑", "🦺", "👖", "🥾"];
 const SHAPE = ["M5 22Q5 6 16 6T27 22L21 22V17H11V22Z", "M5 7L12 4Q16 9 20 4L27 7L25 15L23 14V28H9V14L7 15Z", "M8 4H24L26 28H19L16 13L13 28H6Z", "M7 5H15V19L27 22V28H7Z"];
-[["l", "جلد", "#9a6238", 0.25, (p) => ({ leather: [4, 8, 6, 3][p] })], ["b", "عظام", "#e8dfc4", 0.4, (p) => ({ bone: [40, 80, 60, 30][p], cloth: [10, 20, 15, 8][p] })], ["m", "حديد", "#9aa7b3", 0.55, (p) => ({ metal: [75, 150, 100, 50][p], leather: [10, 20, 15, 8][p] })]].forEach(([t, nm, c, v, cost2]) => PARTS.forEach((_, p) => {
+[["l", "جلد", "#9a6238", 0.25, (p) => ({ leather: [4, 8, 6, 3][p] })], ["b", "عظام", "#e8dfc4", 0.4, (p) => ({ bone: [40, 80, 60, 30][p], cloth: [10, 20, 15, 8][p] })], ["m", "حديد", "#9aa7b3", 0.55, (p) => ({ metal: [75, 150, 100, 50][p], leather: [10, 20, 15, 8][p] })], ["q", "هاي كواليتي", "#6fd6ff", 0.6, (p) => ({ hqm: [40, 80, 60, 30][p], metal: [150, 300, 200, 100][p], cloth: [20, 40, 30, 15][p], rope: [2, 4, 3, 2][p] })]].forEach(([t, nm, c, v, cost2]) => PARTS.forEach((_, p) => {
   const k = "ar_" + t + p;
   ARM[k] = { p, c, v: v * SHARE[p] };
   N[k] = [EM[p], PN[p] + " " + nm];
   SV[k] = P_(SHAPE[p], c);
   R.push([k, 1, cost2(p)]);
-  TIME[k] = 10;
+  TIME[k] = t == "q" ? 90 : 10;
 }));
 CAT.push(["🛡 دروع", Object.keys(ARM)]);
 CAT.find((c) => c[1].includes("bandage"))[1].push("candle");
@@ -3248,7 +3258,7 @@ requestAnimationFrame(loop);
     const old = q;
     if (fps < 32) q = Math.max(0.45, q - 0.15);
     else if (fps > 52) q = Math.min(1, q + 0.05);
-    if (false) ren.setPixelRatio(Math.min(devicePixelRatio, +($("#gfx").value || 1)) * q);
+    if (q !== window.lastQ) { window.lastQ = q; ren.setPixelRatio(Math.min(devicePixelRatio, +($("#gfx").value || 1)) * Math.max(0.7, q)); }
   };
   requestAnimationFrame(tick);
   const keep = () => { try { if ($("#start").style.display == "none" && !dead) save(); } catch (e) {} };
@@ -3632,6 +3642,12 @@ var joined = 0;
     let b = snaps[m.id];
     if (!b || ts < b.last - 5e3) b = snaps[m.id] = { q: [], last: -1, off: now - ts };
     if (ts <= b.last) return;
+    if (b.at) {
+      const gap = now - b.at, d = Math.abs(gap - (ts - b.last));
+      b.gap = (b.gap || gap) * 0.9 + Math.min(gap, 500) * 0.1;
+      b.jit = Math.max(Math.min(d, 400), (b.jit || 0) * 0.97);
+    }
+    b.at = now;
     b.last = ts;
     b.off = Math.min(now - ts, b.off + 0.5);
     b.q.push({ ts, y: +m.y || 0, x: m.x, z: m.z, yaw: +m.yaw || 0, pt: +m.pt || 0 });
@@ -3651,7 +3667,7 @@ var joined = 0;
         continue;
       }
       seen[k] = 1;
-      const q = b.q, T = now - b.off - 110;
+      const q = b.q, T = now - b.off - (b.dl = (b.dl || 150) + (Math.max(80, Math.min(450, (b.gap || 40) * 1.5 + (b.jit || 0))) - (b.dl || 150)) * 0.03);
       while (q.length > 2 && q[1].ts <= T) q.shift();
       const A = q[0], B2 = q[1] || A, u = B2.ts > A.ts ? Math.max(0, Math.min(1.25, (T - A.ts) / (B2.ts - A.ts))) : 1, L = (a, c) => a + (c - a) * u, far2 = Math.hypot(B2.x - A.x, B2.z - A.z) > 8;
       p.x = far2 ? B2.x : L(A.x, B2.x);
@@ -3659,6 +3675,18 @@ var joined = 0;
       p.yaw = A.yaw + Math.atan2(Math.sin(B2.yaw - A.yaw), Math.cos(B2.yaw - A.yaw)) * Math.min(1, u);
       p.pt = L(A.pt, B2.pt);
       p.y = Math.max(0, L(A.y, B2.y));
+      /* تنعيم إضافي يمنع القفزات */
+      const dt = Math.min(0.1, (now - (p.fr || now)) / 1000), e = 1 - Math.exp(-dt * 22);
+      p.fr = now;
+      if (p.sx === void 0 || Math.hypot(p.x - p.sx, p.z - p.sz) > 8) { p.sx = p.x; p.sz = p.z; p.sy = p.y; p.sr = p.yaw; }
+      p.sx += (p.x - p.sx) * e;
+      p.sz += (p.z - p.sz) * e;
+      p.sy += (p.y - p.sy) * e;
+      p.sr += Math.atan2(Math.sin(p.yaw - p.sr), Math.cos(p.yaw - p.sr)) * e;
+      p.x = p.sx; p.z = p.sz; p.y = p.sy; p.yaw = p.sr;
+      /* الراكب يثبت في مقعده على المركبة المرسومة */
+      const seat_ = p.vi >= 0 && window.VEH && window.VEH.seatPos(p.vi, p.vs || 0);
+      if (seat_) { p.x = seat_.x; p.z = seat_.z; p.y = seat_.y - H(seat_.x, seat_.z); }
       const g = av[k] || (av[k] = avatar2()), moved = !(p.vi >= 0) && Math.hypot(B2.x - A.x, B2.z - A.z) > 0.03 && u < 1.2;
       draw12(k, p, g, moved);
     }
@@ -3935,6 +3963,7 @@ var joined = 0;
   window.SL = SL;
   const shoot0 = shoot;
   shoot = () => {
+    if (NOGUN()) return;
     const m = S.mag[held], g = GUN[held];
     shoot0();
     if (S.mag[held] < m) hitPlayer2(g[3], g[2], g[6], g[3]);
@@ -3962,8 +3991,8 @@ var joined = 0;
     tx({ id, lt: Date.now() % 1000 < 50 ? SL.loot() : void 0, ts: performance.now(), n: name, tm: P2P.tm || "", fp: S.pid || "", y: window.JY || 0, pid: (peer == null ? void 0 : peer.id) || "", mk: S.mask ? 1 : 0, bp: S.bp ? 1 : 0, ar: PARTS.map((p) => {
       var _a2;
       return ((_a2 = S.arm) == null ? void 0 : _a2[p]) || "";
-    }), x: S.x, z: S.z, y: (window.JY || 0) + liftY(), yaw, pt: pitch, h: held, s: stance, d: dead, a: attacking ? 1 : 0, ...(_a = window.VEH) == null ? void 0 : _a.state() });
-  }, 50);
+    }), x: S.x, z: S.z, y: (window.JY || 0) + liftY(), yaw, pt: pitch, h: held, s: stance, d: dead, a: (attacking && (window.atkAt = performance.now()), performance.now() - (window.atkAt ?? -1e9) < 300 ? 1 : 0), ...(_a = window.VEH) == null ? void 0 : _a.state() });
+  }, 33);
   function wsLink(room) {
     leave2();
     const ws = window.WSK = new WebSocket((location.protocol == "https:" ? "wss://" : "ws://") + location.host + "/ws?room=" + room);
@@ -4758,6 +4787,7 @@ var joined = 0;
     cool = 1.1;
   };
   const fire = (from) => {
+    if (NOGUN()) return;
     inv.arrow--;
     wear(0.1);
     twang();
@@ -4940,6 +4970,7 @@ const arrowWall = (a, b) => {
   window.LOCK = (k) => !!P[k] && !(S.lr || {})[k];
   const P = { a9: 50, a45: 60, a12: 70, a556: 100, a762: 120, a308: 140, rocket: 150, pistol: 120, rifle: 400, grenade: 200, tnt: 300, c4: 800 };
   delete P.rifle;
+  for (let i = 0; i < 4; i++) { P["ar_m" + i] = 150; P["ar_q" + i] = 250; }
   const base = { a9: 150, a45: 180, a12: 300, a556: 400, a762: 450, a308: 600 };
   for (const k in GUN) P[k] = GUN[k][1] == "rocket" ? 1e3 : base[GUN[k][1]] + Math.round(GUN[k][7] / 10) * 5;
   const mats = ["arrow", "metal", "sulfur", "coal", "powder", "hqm", "fuel", "cloth", ...Object.keys(AMMO)];
@@ -4959,7 +4990,7 @@ const arrowWall = (a, b) => {
   B.ltable = ["طاولة التعلم", { ltable: 1 }];
   R.push(["ltable", 1, { wood: 150, stone: 50 }]);
   TIME.ltable = 8;
-  N.turret = ["🔫", "تورنت"]; N.aa = ["🚀", "دفاع جوي"]; P.turret = 800;
+  N.turret = ["🔫", "تورنت"]; N.aa = ["🚀", "دفاع جوي"]; P.turret = 800; P.boom = 250;
   R.push(["turret", 1, { metal: 100, wood: 50 }]); R.push(["aa", 1, { metal: 250, wood: 100 }]);
   TIME.turret = 20; TIME.aa = 30;
   const tc = CAT.find((c) => c[1].includes("chest"));
@@ -5658,7 +5689,9 @@ const arrowWall = (a, b) => {
       }
     }
   }
-  SP.forEach(([k, x, z], i) => {
+  for (let c = 0; c < 30; c++) SP.push(["heli", 0, 0]);
+  for (let c = 0; c < 20; c++) SP.push(["car", 0, 0]);
+  const mk = ([k, x, z]) => {
     const g = new THREE.Group(), P = (c, a, b, d, w, h, l) => mesh("box", c, g, a, b, d, w, h, l), spin = [];
     if (k == "car") {
       P(12597547, 0, 0.55, 0, 1.8, 0.18, 3.4);
@@ -5685,7 +5718,8 @@ const arrowWall = (a, b) => {
     }
     scene.add(g);
     V.push({ k, g, spin, home: [x, z] });
-  });
+  };
+  SP.forEach(mk);
   const reset = () => V.forEach((v) => {
     Object.assign(v, { x: v.home[0], z: v.home[1], r: 0, f: 0, n: 0, s: 0 });
     v.y = ground(v);
@@ -5694,6 +5728,17 @@ const arrowWall = (a, b) => {
   V.forEach((v) => v.home = [5000, 5000]);
   reset();
   /* مدينة المنتصف ومتجر المركبات */
+  const grow = (n) => {
+    while (V.length <= n && V.length < 2000) {
+      mk([V.length % 2 ? "car" : "heli", 0, 0]);
+      const v = V[V.length - 1];
+      v.home = [5000, 5000];
+      Object.assign(v, { x: 5000, z: 5000, r: 0, f: 0, n: 0, s: 0 });
+      v.y = ground(v);
+      v.d = { x: v.x, y: v.y, z: v.z, r: 0 };
+      v.g.visible = false;
+    }
+  };
   const place = (v, x, z) => {
     Object.assign(v, { home: [x, z], x, z, r: 0, s: 0 });
     v.y = ground(v);
@@ -5717,7 +5762,7 @@ const arrowWall = (a, b) => {
     if (loaded === CUR) return;
     loaded = CUR;
     V.forEach((v) => place(v, 5000, 5000));
-    bought().forEach((b) => V[b[0]] && (place(V[b[0]], b[1], b[2]), b[3] && enlarge(V[b[0]])));
+    bought().forEach((b) => (grow(b[0]), V[b[0]]) && (place(V[b[0]], b[1], b[2]), V[b[0]].n = 1, b[3] && enlarge(V[b[0]])));
   }, 700);
   const city = new THREE.Group();
   scene.add(city);
@@ -5762,7 +5807,7 @@ const arrowWall = (a, b) => {
   sc_.width = 256;
   sc_.height = 192;
   const k = sc_.getContext("2d");
-  k.fillStyle = "#ffd21f";
+  k.fillStyle = "#4da3ff";
   k.fillRect(0, 0, 256, 192);
   k.font = "80px sans-serif";
   k.textAlign = "center";
@@ -5790,17 +5835,24 @@ const arrowWall = (a, b) => {
   const shop = document.createElement("div");
   shop.style.cssText = "position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:30;display:none;gap:8px;direction:rtl";
   document.body.append(shop);
-  [["car", "🚗 سيارة", 500], ["heli", "🚁 مروحية", 750], ["big", "🚁🚁 مروحية ضخمة", 1000]].forEach(([kind, name, price]) => {
+  [["car", "🚗 سيارة", 500], ["heli", "🚁 مروحية", 750]].forEach(([kind, name, price]) => {
     const b = document.createElement("button");
     b.textContent = name + " — " + price + " ⚙️";
-    b.style.cssText = "padding:10px 14px";
+    b.style.cssText = "padding:10px 14px;background:#1f6fd0;color:#fff;border:0;border-radius:10px";
     b.onclick = () => {
-      const i = V.findIndex((v) => v.k == (kind == "car" ? "car" : "heli") && v.home[0] == 5000);
+      const free = V.map((v, i) => i).filter((i) => V[i].k == kind && V[i].home[0] == 5000 && V[i].x > 4000);
+      if (!free.length) {
+        grow(V.length + 1);
+        V.forEach((v, i) => v.k == kind && v.home[0] == 5000 && v.x > 4000 && free.push(i));
+      }
+      const i = free.length ? free[Math.floor(Math.random() * free.length)] : -1;
       if ((inv.scrap || 0) < price) return say("الخردة لا تكفي");
       if (i < 0) return say("نفدت الكمية");
       pay({ scrap: price });
-      const x = kind == "car" ? -10 : 10, z = 8;
+      const x = (kind == "car" ? -10 : 10) + Math.round(Math.random() * 8 - 4), z = 8 + Math.round(Math.random() * 6 - 3);
       place(V[i], x, z);
+      V[i].n++;
+      window.NET && NET.send({ vh: [pack(i)] });
       if (kind == "big") enlarge(V[i]);
       try { localStorage.setItem(KEY(), JSON.stringify(bought().concat([[i, x, z, kind == "big"]]))); } catch (e) {}
       save();
@@ -5811,6 +5863,91 @@ const arrowWall = (a, b) => {
   });
   setInterval(() => shop.style.display = !dead && me < 0 && Math.hypot(S.x - 2, S.z - 17.3) < 2.8 ? "flex" : "none", 300);
   setInterval(() => V.forEach((v) => v.g.visible = !(window.VV && window.VV[V.indexOf(v)] || v).down && Math.hypot(v.g.position.x - S.x, v.g.position.z - S.z) < 130), 500);
+  /* متجر الدروع ومتجر الأسلحة الخفيفة */
+  const kiosk = (x, z, color, icon, title, items) => {
+    const g = at(x, z);
+    if (z > 0) g.rotation.y = Math.PI;
+    mesh("box", color, g, 0, 1.25, 0, 1.8, 2.5, 0.5);
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 128;
+    const c = cv.getContext("2d");
+    c.fillStyle = "#4da3ff";
+    c.fillRect(0, 0, 128, 128);
+    c.font = "80px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(icon, 64, 68);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+    sign.position.set(0, 1.6, 0.27);
+    g.add(sign);
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;display:none;grid-template-columns:1fr 1fr;gap:6px;direction:rtl;max-height:55%;overflow-y:auto;background:#000c;color:#fff;padding:8px;border-radius:12px;width:min(90vw,460px)";
+    const head = document.createElement("b");
+    head.textContent = icon + " " + title;
+    head.style.gridColumn = "1/-1";
+    box.append(head);
+    for (const [key, qty, price] of items) {
+      const b = document.createElement("button");
+      b.textContent = ((N[key] || [])[1] || key) + (qty > 1 ? " ×" + qty : "") + " — " + price + " ⚙️";
+      b.style.cssText = "padding:8px;background:#1f6fd0;color:#fff;border:0;border-radius:8px";
+      b.onclick = () => {
+        if ((inv.scrap || 0) < price) return say("الخردة لا تكفي");
+        pay({ scrap: price });
+        inv[key] = (inv[key] || 0) + qty;
+        save();
+        ui();
+        say("تم الشراء — تجده في الحقيبة");
+      };
+      box.append(b);
+    }
+    box.style.top = "12%";
+    box.style.background = "#0d3f80ee";
+    box.style.maxHeight = "70%";
+    box.style.overscrollBehavior = "contain";
+    let y0 = 0, ly = 0, lt = 0, vel = 0, drag = false, raf = 0;
+    box.addEventListener("touchstart", (e) => {
+      cancelAnimationFrame(raf);
+      y0 = ly = e.touches[0].clientY;
+      lt = e.timeStamp;
+      vel = 0;
+      drag = false;
+      e.stopPropagation();
+    }, { passive: true });
+    box.addEventListener("touchmove", (e) => {
+      const y = e.touches[0].clientY, d = ly - y;
+      box.scrollTop += d;
+      vel = d / Math.max(e.timeStamp - lt, 1) * 16;
+      ly = y;
+      lt = e.timeStamp;
+      if (Math.abs(y - y0) > 8) drag = true;
+      e.preventDefault();
+      e.stopPropagation();
+    }, { passive: false });
+    box.addEventListener("touchend", (e) => {
+      e.stopPropagation();
+      if (e.timeStamp - lt > 80) vel = 0;
+      (function glide() {
+        if (!drag || Math.abs(vel) < 0.5) return;
+        box.scrollTop += vel;
+        vel *= 0.94;
+        raf = requestAnimationFrame(glide);
+      })();
+    }, { passive: true });
+    box.addEventListener("click", (e) => {
+      if (drag) {
+        drag = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+    document.body.append(box);
+    setInterval(() => box.style.display = !dead && me < 0 && Math.hypot(S.x - x, S.z - z) < 2.8 ? "grid" : "none", 300);
+  };
+  const armorItems = [];
+  for (const [t, price] of [["l", 100], ["b", 200], ["m", 350], ["q", 600]]) for (let i = 0; i < 4; i++) armorItems.push(["ar_" + t + i, 1, price]);
+  kiosk(-19, -14.25, 0x1f6fd0, "🛡", "متجر الدروع", armorItems);
+  kiosk(19, -14.25, 0x1f6fd0, "🔫", "متجر الأسلحة الخفيفة", [["pistol", 1, 120], ["g17", 1, 140], ["m1911", 1, 180], ["revolver", 1, 220], ["skorpion", 1, 280], ["uzi", 1, 320]]);
+  kiosk(-19, 14.25, 0x1f6fd0, "🔸", "متجر الرصاص", [["a9", 30, 40], ["a45", 30, 60], ["a12", 16, 70], ["a556", 30, 90], ["a762", 30, 100], ["a308", 10, 110], ["boom", 10, 150]]);
   let me = -1, seat = 0, up = 0, room = 0;
   const seatPos = (i, s) => {
     const v = V[i];
@@ -5823,10 +5960,34 @@ const arrowWall = (a, b) => {
     return [i, v.x, v.y, v.z, v.r, v.f, v.n];
   };
   const apply = (a) => {
+    if (a && a[0] >= V.length && a[0] < 2000) grow(a[0]);
     const v = V[a == null ? void 0 : a[0]];
     if (!v || !a.slice(1).every(Number.isFinite) || a[6] <= v.n) return;
-    [, v.x, v.y, v.z, v.r, v.f, v.n] = a;
+    const now = performance.now(), o = v.tg, dt = o ? (now - o.at) / 1000 : 9;
+    const vel = (i, k) => dt > 0.02 && dt < 0.5 ? (o.a[i] - a[i]) / -dt * 0.6 + o[k] * 0.4 : dt <= 0.02 ? o[k] : 0;
+    v.tg = { a, at: now, vx: vel(1, "vx"), vy: vel(2, "vy"), vz: vel(3, "vz") };
+    v.n = a[6];
+    v.f = a[5];
+    if (Math.hypot(a[1] - v.x, a[3] - v.z) > 20) [, v.x, v.y, v.z, v.r] = a;
   };
+  let last0 = performance.now();
+  const glide = (now) => {
+    requestAnimationFrame(glide);
+    const dt = Math.min(0.1, Math.max(0, (now - last0) / 1000)), k = 1 - Math.exp(-dt * 12);
+    last0 = now;
+    V.forEach((v, i) => {
+      const g = v.tg;
+      if (!g) return;
+      if (i === me && seat === 0) { v.tg = null; return; }
+      const e = Math.max(0, Math.min(0.25, (now - g.at) / 1000));
+      v.x += (g.a[1] + g.vx * e - v.x) * k;
+      v.y += (g.a[2] + g.vy * e - v.y) * k;
+      v.z += (g.a[3] + g.vz * e - v.z) * k;
+      v.r += Math.atan2(Math.sin(g.a[4] - v.r), Math.cos(g.a[4] - v.r)) * k;
+      if (now - g.at > 1500) v.tg = null;
+    });
+  };
+  requestAnimationFrame(glide);
   window.VEH = { apply, seatPos, state: () => ({ vi: me, vs: seat, veh: me >= 0 && seat == 0 ? pack(me) : 0 }) };
   setInterval(() => {
     if (!CUR || !window.NET || NET.client() || !window.VV) return;
@@ -6084,6 +6245,7 @@ const arrowWall = (a, b) => {
   };
   const open_ = hb(() => openBox({ heli: true, i: me }));
   const fire = hb(() => {
+    if (NOGUN()) return;
     const o = load2(), v = V[me];
     if (!o.w) return say("ضع RPG في الخانة أولاً");
     if (!o.a) return say("ضع الصواريخ في الخانة أولاً");
@@ -6190,6 +6352,7 @@ const arrowWall = (a, b) => {
     };
     const s0 = shoot;
     shoot = () => {
+    if (NOGUN()) return;
       const k = held, m = S.mag[k], w = GUN[k];
       s0();
       if (S.mag[k] < m && w[1] != "rocket" && !deadT) {
@@ -6397,6 +6560,7 @@ const arrowWall = (a, b) => {
   };
   const vs0 = shoot;
   shoot = () => {
+    if (NOGUN()) return;
     const k = held, m = S.mag[k], w = GUN[k];
     vs0();
     if (!(S.mag[k] < m) || w[1] == "rocket") return;
@@ -7636,7 +7800,7 @@ setInterval(function(){lamp2.intensity=held=='candle'&&!dead?1.4+Math.random()*.
 window.RECS=[];[[0,0]].forEach(function(town){var rx=town[0]+9,rz=town[1]+9;
 (function(){for(var d=9;d<30;d+=2)for(var i=0;i<16;i++){var x=town[0]+Math.cos(i*Math.PI/8+.8)*d,z=town[1]+Math.sin(i*Math.PI/8+.8)*d;
  if(roadDist(x,z)>8&&[[0,0],[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2]].every(function(o){return!blocked(x+o[0],z+o[1])})){rx=x;rz=z;return}}})();
-RECS.push([rx,rz]);var g=new THREE.Group();g.position.set(rx,H(rx,rz),rz);
+rx=19;rz=13.8;RECS.push([rx,rz]);var g=new THREE.Group();g.position.set(rx,Math.max(H(rx,rz),0),rz);g.rotation.y=Math.PI;
 (function(){var B=function(c,x,y,z,w,h,d){return mesh('box',c,g,x,y,z,w,h,d)};
  B(0x2e3338,0,.08,0,2,.16,1.4);B(0x3f7356,0,.75,0,1.6,1.15,1.1);B(0x2f5a43,0,1.36,0,1.72,.1,1.2);
  [-.82,.82].forEach(function(x){[-.56,.56].forEach(function(z){B(0x9aa3ab,x,.75,z,.1,1.35,.1)})});
@@ -8273,7 +8437,66 @@ var last=0,on=false;
 
 
 })();</script>
-<script>(function(){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:17%;transform:translateX(-50%);z-index:99999;display:none;color:#fff;padding:5px 12px;border-radius:12px;font-size:13px;pointer-events:none;white-space:nowrap';document.body.append(t);
+<script>(function(){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:34px;font-size:10px;opacity:.85;transform:translateX(-50%);z-index:99999;display:none;color:#fff;padding:1px 7px;border-radius:12px;font-size:13px;pointer-events:none;white-space:nowrap';document.body.append(t);
 setInterval(function(){var d=typeof S!=='undefined'&&S?Math.hypot(Math.max(Math.abs(S.x)-28,0),Math.max(Math.abs(S.z)-28,0)):999,on=d<=20&&document.querySelector('#start').style.display=='none';t.style.display=on?'block':'none';if(!on)return;
-t.textContent=d?'🛡 تقترب من منطقة الأمان ('+Math.ceil(d)+' م)':'🛡 أنت في منطقة الأمان - أنت محمي';t.style.background=d?'#8a6a10dd':'#14693add'},250)})();</script>
+t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#8a6a10dd':'#14693add'},250)})();</script>
+<script>
+/* العلاج التدريجي: الأخضر الداكن يظهر أولاً ثم يلحق به الدم */
+(function () {
+  let last = performance.now(), shown = 0;
+  TIME.bandage = 1;
+  TIME.patch = 2;
+  TIME.medkit = 3;
+  (function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    let pool = window.healPool || 0;
+    if (dead || S.hp <= 0 || S.hp >= 100) pool = 0;
+    if (pool > 0) {
+      const d = Math.min(pool, 10 * dt, 100 - S.hp);
+      S.hp += d;
+      pool -= d;
+    }
+    window.healPool = pool;
+    const bar = document.querySelector("#stats .bar"), fill = bar && bar.querySelector("i");
+    if (!fill) return;
+    const hp = Math.max(0, Math.min(100, S.hp)), goal = Math.min(100, hp + pool);
+    shown = pool > 0 ? Math.min(goal, Math.max(shown, hp) + 90 * dt) : hp;
+    fill.style.width = hp + "%";
+    bar.style.backgroundImage = shown > hp ? `linear-gradient(90deg, transparent ${hp}%, #1d5c2a ${hp}%, #1d5c2a ${shown}%, transparent ${shown}%)` : "";
+  })(last);
+})();
+</script>
+<script>
+/* تكبير صوت الميكروفون قبل إرساله */
+(function () {
+  const md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) return;
+  const raw = md.getUserMedia.bind(md);
+  let ac;
+  md.getUserMedia = async function (c) {
+    const st = await raw(c);
+    if (!c || !c.audio || c.video) return st;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      await ac.resume();
+      const src = ac.createMediaStreamSource(st), pre = ac.createGain(), comp = ac.createDynamicsCompressor(), post = ac.createGain(), out = ac.createMediaStreamDestination();
+      pre.gain.value = 4;
+      comp.threshold.value = -20;
+      comp.ratio.value = 12;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.2;
+      post.gain.value = 1.8;
+      src.connect(pre).connect(comp).connect(post).connect(out);
+      const t = out.stream.getAudioTracks()[0], stop = t.stop.bind(t);
+      t.stop = () => { st.getTracks().forEach((x) => x.stop()); src.disconnect(); stop(); };
+      addEventListener("pointerdown", () => ac.resume());
+      return out.stream;
+    } catch (e) {
+      return st;
+    }
+  };
+})();
+</script>
 </body></html>
