@@ -1,6 +1,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000, MAX = +process.env.MAX_PLAYERS || 50;
-const DB = path.join(process.env.DATA_DIR || __dirname, 'world.json');
+const WORLD = (process.env.WORLD || 'world').replace(/[^\w-]/g, '') || 'world';
+const DB = path.join(process.env.DATA_DIR || __dirname, WORLD + '.json');
 const blank = () => ({ b: {}, p: {}, cut: {}, gone: [] });
 let W = { 1: blank(), 2: blank(), 3: blank() };
 if (fs.existsSync(DB)) W = JSON.parse(fs.readFileSync(DB, 'utf8'));
@@ -13,10 +14,11 @@ const ICONS = { '/icon-192.png': Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAMAAAADACA
 const MANIFEST = JSON.stringify({ id: '/', name: 'جزيرة الصمود', short_name: 'الجزيرة', description: 'لعبة بقاء جماعية على جزيرة', lang: 'ar', dir: 'rtl', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'landscape', background_color: '#101a45', theme_color: '#101a45',
   icons: [192, 512].map(n => ({ src: '/icon-' + n + '.png', sizes: n + 'x' + n, type: 'image/png', purpose: 'any' })) });
 const SW = "self.addEventListener('fetch', () => {});";
+const WIPE = WORLD === 'world' ? '' : `<script>try { if (localStorage.getItem('wid') !== '${WORLD}') { Object.keys(localStorage).forEach(k => k === 'surv-ui' || localStorage.removeItem(k)); localStorage.setItem('wid', '${WORLD}'); } } catch (e) {}</script>`;
 const HEAD = '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#101a45">';
 const HTML = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const at = [/<head(\s[^>]*)?>/i, /<meta[^>]*>/i, /<!doctype[^>]*>/i].find(r => r.test(HTML));
-const PAGE = (at ? HTML.replace(at, m => m + HEAD) : HEAD + HTML) + `
+const PAGE = (at ? HTML.replace(at, m => m + HEAD + WIPE) : HEAD + WIPE + HTML) + `
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>`;
