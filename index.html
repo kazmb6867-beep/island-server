@@ -4095,6 +4095,12 @@ var joined = 0;
       if (m.promote) { host = null; conns = [link]; return full(); }
       if (!m.init) { take_2(m); return; }
       const w = m.init;
+      // احتفظ بما لم يصل للسيرفر (انقطاع أو إعادة تشغيل) وأعد إرساله، إلا بعد الوايب
+      let same = false;
+      try { same = localStorage.getItem("wid" + room) === w.wid; } catch (e2) {}
+      const dead_ = new Set(w.gone.map(String)), hasB = new Set(w.b.map((b) => b.u)), hasP = new Set(w.p.map((p) => p[0]));
+      const lostB = !same ? [] : built.filter((o) => !(o.u && (hasB.has(o.u) || dead_.has(String(o.u)) || GONE.has(o.u)))).map((o) => (o.u = o.u || uid(), JSON.parse(JSON.stringify(o))));
+      const lostP = !same ? [] : piles.filter((p) => p.own && p.u && !hasP.has(p.u) && !dead_.has(String(p.u)) && !(p.exp && p.exp < Date.now())).map((p) => [p.u, p.g.position.x, p.g.position.z, p.loot, p.exp ? p.exp - Date.now() : 0]);
       built.forEach((o) => scene.remove(o.g3)); built.length = 0;
       piles.forEach((o) => scene.remove(o.g)); piles.length = 0;
       kb = {}; kp = {};
@@ -4104,6 +4110,8 @@ var joined = 0;
       take_2({ sync: 1, gone: w.gone, cut: w.cut });
       w.b.forEach((b) => take_2({ b }));
       w.p.forEach((p) => take_2({ p }));
+      lostB.forEach((b) => { link.send({ b }); take_2({ b }); });
+      lostP.forEach((p) => { link.send({ p }); take_2({ p }); const q = piles.find((q2) => q2.u == p[0]); if (q) q.own = true; });
       say("✅ تم الاتصال بالسيرفر");
     };
     ws.onclose = (e) => {

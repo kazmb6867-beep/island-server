@@ -73,6 +73,7 @@ new WebSocketServer({ server, maxPayload: 256 * 1024 }).on('connection', (c, q) 
   for (const [k, e] of Object.entries(w.cut)) if (e < now) delete w.cut[k];
   for (const [u, p] of Object.entries(w.p)) if (p.exp && p.exp < now) delete w.p[u];
   send(c, { init: {
+    wid: wid(id),
     host: room[0] === c, gone: w.gone, b: Object.values(w.b),
     cut: Object.entries(w.cut).map(([k, e]) => [k, e - now]),
     p: Object.entries(w.p).map(([u, p]) => [u, p.x, p.z, p.l, p.exp ? p.exp - now : 0]) } });
