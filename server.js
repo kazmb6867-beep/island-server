@@ -12,7 +12,7 @@ const BASE = (process.env.WORLD || 'world').replace(/[^\w-]/g, '') || 'world';
 const DB = path.join(DIR, BASE + '.json');
 const wid = i => ST[i].n ? BASE + '-w' + ST[i].n : BASE;
 const wids = () => JSON.stringify([1, 2, 3].map(wid));
-const blank = () => ({ b: {}, p: {}, cut: {}, gone: [] });
+const blank = () => ({ b: {}, p: {}, cut: {}, gone: [], f: {} });
 let W = { 1: blank(), 2: blank(), 3: blank() };
 if (fs.existsSync(DB)) W = JSON.parse(fs.readFileSync(DB, 'utf8'));
 let dirty = false;
@@ -59,6 +59,13 @@ function record(w, m) {
   if (Array.isArray(m.p) && !has(m.p[0])) { const [u, x, z, l, left] = m.p; w.p[u] = { x, z, l, exp: left ? Date.now() + left : 0 }; }
   if (typeof m.cut === 'string') w.cut[m.cut] = Date.now() + 300000;
   if (m.sync) for (const [k, left] of m.cut || []) w.cut[k] = Date.now() + left;
+  // أحواض الزراعة
+  const f = m.farm;
+  if (f && typeof f.id === 'string') {
+    w.f = w.f || {};
+    if (f.del) { delete w.f[f.id]; dirty = true; }
+    else if (!w.f[f.id] || (+f.n || 0) >= (+w.f[f.id].n || 0)) { w.f[f.id] = { ...f, at: Date.now() }; dirty = true; }
+  }
   if (m.del || m.pd || m.b || m.p || m.cut) dirty = true;
 }
 const send = (c, m) => c.readyState === 1 && c.send(JSON.stringify(m));
@@ -75,6 +82,7 @@ new WebSocketServer({ server, maxPayload: 256 * 1024 }).on('connection', (c, q) 
   send(c, { init: {
     wid: wid(id),
     host: room[0] === c, gone: w.gone, b: Object.values(w.b),
+    f: Object.values(w.f || {}).map(({ at, ...f }) => ({ ...f, age: (Date.now() - at) / 1000 })),
     cut: Object.entries(w.cut).map(([k, e]) => [k, e - now]),
     p: Object.entries(w.p).map(([u, p]) => [u, p.x, p.z, p.l, p.exp ? p.exp - now : 0]) } });
   c.on('message', d => {

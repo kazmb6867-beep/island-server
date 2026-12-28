@@ -3310,6 +3310,7 @@ function loop(now) {
     const light = Math.max(0.6, Math.min(1, Math.sin((S.t - 0.12) * Math.PI / 0.66) * 2));
     scene.background.copy(dark).lerp(sky, light);
     scene.fog.color.copy(scene.background);
+    window.DAYK = (light - 0.6) / 0.4;
     hemi.intensity = 0.2 + 0.32 * light;
     sun.intensity = 0.48 * light;
     healthBar(dt);
@@ -4110,6 +4111,7 @@ var joined = 0;
       take_2({ sync: 1, gone: w.gone, cut: w.cut });
       w.b.forEach((b) => take_2({ b }));
       w.p.forEach((p) => take_2({ p }));
+      (w.f || []).forEach((farm) => window.ZOO && ZOO({ farm }));
       lostB.forEach((b) => { link.send({ b }); take_2({ b }); });
       lostP.forEach((p) => { link.send({ p }); take_2({ p }); const q = piles.find((q2) => q2.u == p[0]); if (q) q.own = true; });
       say("✅ تم الاتصال بالسيرفر");
@@ -8224,7 +8226,7 @@ function houseLight(list,objs){list.forEach(function(c){c.lit=0});
 function scan(){scene.traverse(function(o){if(o.isMesh)[].concat(o.material).forEach(patch)});
 var list=[];built.forEach(function(b){if(!b.g3||!/floor|roof/.test(b.k)||Math.hypot(b.x-S.x,b.z-S.z)>60)return;box.setFromObject(b.g3);if(box.min.y>H(b.x,b.z)+1.8)list.push({x:b.x,z:b.z,y:box.min.y,d:Math.hypot(b.x-S.x,b.z-S.z)})});
 list.sort(function(a,b){return a.d-b.d});houseLight(list,built);
-rooms.forEach(function(r,i){var c=list[i];lit[i]=c?c.lit:.4;if(c)r.set(c.x,c.z,c.y+.12,c.y-3.4);else r.set(0,0,-999,-999)});
+rooms.forEach(function(r,i){var c=list[i];var k=window.DAYK==null?1:window.DAYK;lit[i]=c?.25+(c.lit-.25)*k:.4;if(c)r.set(c.x,c.z,c.y+.12,c.y-3.4);else r.set(0,0,-999,-999)});
 var on=built.filter(function(o){var u=o.g3&&o.g3.userData.bulb;return u&&/^(lamp|ecandle)$/.test(o.k)&&u.material.color.getHex()!=0x555555});
 on.sort(function(a,b){return Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z)});
 lamps.forEach(function(l,i){var o=on[i];if(o)l.set(o.x,o.g3.position.y-(o.k=='lamp'?.5:0),o.z,1);else l.set(0,-999,0,0)});
@@ -8623,6 +8625,7 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
     pots.set(d.id, p);
     paint(p);
   };
+  const fresh = () => { if (server !== CUR) { server = CUR; pots.forEach((p) => scene.remove(p.o)); pots.clear(); } };
   const z0 = window.ZOO;
   window.ZOO = (m) => {
     const d = m.farm;
@@ -8633,7 +8636,9 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
       if (q) { scene.remove(q.o); pots.delete(d.id); }
       return true;
     }
+    fresh();
     const p = pots.get(d.id), v = { id: d.id, k: d.k || "", y: +d.y || 0, x: d.x, z: d.z, g: +d.g || 0, n: +d.n || 0, own: String(d.own) };
+    if (v.k && d.age > 0) v.g = Math.min(1, v.g + d.age / growTime(v.k));
     if (!p) add(v);
     else if (v.n >= p.n) {
       const changed = p.k !== v.k;
@@ -8783,7 +8788,7 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
   setInterval(() => {
     const now = Date.now(), dt = (now - last) / 1000;
     last = now;
-    if (server !== CUR) { server = CUR; pots.forEach((p) => scene.remove(p.o)); pots.clear(); }
+    fresh();
     beat++;
     for (const p of pots.values()) {
       if (p.k) p.g = Math.min(1, p.g + dt / growTime(p.k));
