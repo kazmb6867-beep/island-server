@@ -1110,6 +1110,29 @@ function fixStacks() {
     left[v.k] -= v.n;
     if (!(v.n > 0)) delete S.sk[i];
   }
+  capCrops();
+}
+/* المزروعات والبذور: 20 لكل خانة */
+function capCrops() {
+  const CROPS = /^(s_.+|hemp|berry|corn|pumpkin|mush|grass|wheat|barley|cotton|hazelnut|potato|tomato|cloth)$/, L = S.slots || (S.slots = []);
+  for (const k in inv) {
+    if (!CROPS.test(k)) continue;
+    const mine = () => Object.values(S.sk).filter((v) => v.k == k);
+    mine().forEach((v) => v.n = Math.min(v.n, 20));
+    const main = () => inv[k] - mine().reduce((a, v) => a + v.n, 0);
+    if (main() <= 0) {
+      const i = Object.keys(S.sk).find((j) => S.sk[j].k == k);
+      if (i != null) delete S.sk[i];
+    }
+    for (const v of mine()) {
+      const add = Math.max(0, Math.min(20 - v.n, main() - 20));
+      v.n += add;
+    }
+    for (let i = 0; i < 42 && main() > 20; i++) {
+      if (S.sk[i] || L[i] && inv[L[i]] > 0) continue;
+      S.sk[i] = { k, n: Math.min(20, main() - 20) };
+    }
+  }
 }
 function splitStack(k, sq, a) {
   fixStacks();
@@ -2554,7 +2577,7 @@ function attack() {
       if (window.NET) NET.send({ rd: [r.type + "|" + Math.round(r.g.position.x) + "|" + Math.round(r.g.position.z), r.done] });
     }
     if (t == "hemp") got_ = Math.min(got_, 3);
-    const loot = { barrel: { scrap: 5 }, boar: { meat: 2, fat: 3, leather: 2, bone: 3 } }[t] || { [t]: got_ };
+    const loot = { barrel: { scrap: 5 }, boar: { meat: 2, fat: 3, leather: 2, bone: 3 } }[t] || { [N["s_" + t] ? "s_" + t : t]: got_ };
   if (t == "crate") say("📦");
   else if (t != "barrel") {
     for (const k in loot) {
@@ -2846,6 +2869,7 @@ function character() {
 }
 function use(k) {
   if (!inv[k]) return;
+  if (k.startsWith("s_")) return say("هذه بذرة: ازرعها في الحوض");
   if (ARM[k]) {
     S.arm = S.arm || {};
     const part = PARTS[ARM[k].p], old2 = S.arm[part];
@@ -3159,6 +3183,7 @@ function ui() {
       if (i != null && !S.hot.includes("candle")) S.hot[i] = "candle";
     }
   }
+  if (!window.drag) fixStacks();
   handModel();
   $("#hot").replaceChildren(...[0, 1, 2, 3].map((i) => slot(S.hot[i], i)));
   $("#hit").innerHTML = held ? ic0(held) : "✊";
@@ -5363,9 +5388,10 @@ const arrowWall = (a, b) => {
     const r = aimed();
     if (!r) return;
     const t = r.type, n = t == "hemp" ? 3 : 1, p = r.g.position.clone();
-    give(t, n);
+    const got = N["s_" + t] ? "s_" + t : t;
+    give(got, n);
     hear("leaf", S.x, S.z);
-    say("+" + n + " " + N[t][1]);
+    say("+" + n + " " + N[got][1]);
     scene.remove(r.g);
     res.splice(res.indexOf(r), 1);
     setTimeout(() => spawn(t, p.x, p.z), 18e4);
@@ -6046,7 +6072,7 @@ const arrowWall = (a, b) => {
   kiosk(19, -14.25, 0x1f6fd0, "🔫", "متجر الأسلحة الخفيفة", [["pistol", 1, 120], ["g17", 1, 140], ["m1911", 1, 180], ["revolver", 1, 220], ["skorpion", 1, 280], ["uzi", 1, 320], ["turret", 1, 800], ["aa", 1, 750]]);
   kiosk(-19, 14.25, 0x1f6fd0, "🔸", "متجر الرصاص", [["a9", 30, 100], ["a45", 30, 150], ["a12", 16, 180], ["a556", 30, 230], ["a762", 30, 260], ["a308", 10, 280], ["boom", 10, 400]]);
   const farmBox = kiosk(-3.25, 21, 0x1f6fd0, "🌾", "بيع المزروعات", [], -Math.PI / 2);
-  for (const [k, name, price] of [["hemp", "قنب"], ["berry", "توت"], ["corn", "ذرة"], ["pumpkin", "يقطين"], ["mush", "فطر"], ["grass", "حشائش"], ["wheat", "قمح"], ["barley", "شعير"], ["cotton", "قطن"], ["hazelnut", "بندق"], ["potato", "بطاطا"], ["tomato", "طماطم"]].map((a) => [...a, { hazelnut: 8, pumpkin: 7, cotton: 6, tomato: 6, mush: 5, potato: 5, berry: 4, corn: 4 }[a[0]] || 3])) {
+  for (const [k, name, price] of [["hemp", "قنب"], ["berry", "توت"], ["corn", "ذرة"], ["pumpkin", "يقطين"], ["mush", "فطر"], ["grass", "حشائش"], ["wheat", "قمح"], ["barley", "شعير"], ["cotton", "قطن"], ["hazelnut", "بندق"], ["potato", "بطاطا"], ["tomato", "طماطم"], ["cloth", "قماش"]].map((a) => [...a, { hazelnut: 8, pumpkin: 7, cotton: 6, tomato: 6, mush: 5, potato: 5, berry: 4, corn: 4 }[a[0]] || 3])) {
     const b = document.createElement("button");
     b.dataset.crop = k;
     b.textContent = "بع كل " + name + " (" + price + " ⚙️ للحبة)";
@@ -8598,6 +8624,10 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
     N[k] = ["🌾", C[k][0]];
     SV[k] = `<path d="M15 30V12H17V30Z" fill="#6d9a3a"/><circle cx="16" cy="10" r="7" fill="#${C[k][1].toString(16).padStart(6, "0")}" stroke="#333"/>`;
   }
+  for (const k of Object.keys(C)) {
+    N["s_" + k] = ["🌰", "بذرة " + C[k][0]];
+    SV["s_" + k] = `<path d="M16 4C25 11 27 23 16 29C5 23 7 11 16 4Z" fill="#9a7442" stroke="#333"/><circle cx="16" cy="19" r="5" fill="#${C[k][1].toString(16).padStart(6, "0")}"/>`;
+  }
   N.planter = ["🪴", "حوض زراعة"];
   SV.planter = '<path d="M5 14H27L24 28H8Z" fill="#8a5a30"/><path d="M5 14H27V18H5Z" fill="#3b2616"/>';
   R.push(["planter", 1, { wood: 50 }]);
@@ -8671,7 +8701,7 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
     pots.delete(p.id);
     window.NET && NET.send({ farm: { id: p.id, del: 1, x: p.x, z: p.z } });
     give("planter", 1);
-    if (p.k) give(p.k, p.g >= 1 ? 3 : 1);
+    if (p.k) p.g >= 1 ? give(p.k == "grass" ? "cloth" : p.k, 3) : give("s_" + p.k, 1);
     say(p.k ? "رجع الحوض والزرعة إلى حقيبتك" : "رجع الحوض إلى حقيبتك");
     ui();
   };
@@ -8769,8 +8799,8 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
   };
   const sow = Object.keys(C).map((k) => [k, button(() => {
     const p = near();
-    if (!p || p.k || !inv[k]) return;
-    take_(k, 1);
+    if (!p || p.k || !inv["s_" + k]) return;
+    take_("s_" + k, 1);
     Object.assign(p, { k, g: 0, own: me_(), n: p.n + 1 });
     paint(p);
     send(p);
@@ -8778,8 +8808,9 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
   const reap = button(() => {
     const p = near();
     if (!p || !p.k || p.g < 1 || p.own != me_()) return;
-    give(p.k, 3);
-    say("+3 " + C[p.k][0]);
+    const out = p.k == "grass" ? "cloth" : p.k;
+    give(out, 3);
+    say("+3 " + (p.k == "grass" ? "قماش" : C[p.k][0]));
     Object.assign(p, { k: "", g: 0, n: p.n + 1 });
     paint(p);
     send(p);
@@ -8800,8 +8831,8 @@ t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#
     let any = false;
     const show = (b, on) => { b.style.display = on ? "" : "none"; any = any || on; };
     for (const [k, b] of sow) {
-      show(b, !!p && !p.k && inv[k] > 0);
-      b.textContent = "🌱 ازرع " + C[k][0] + " (" + (inv[k] | 0) + ")";
+      show(b, !!p && !p.k && inv["s_" + k] > 0);
+      b.textContent = "🌱 ازرع " + C[k][0] + " (" + (inv["s_" + k] | 0) + ")";
     }
     show(info, !!p);
     show(reap, !!p && p.g >= 1 && p.own == me_());
