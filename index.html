@@ -134,7 +134,7 @@ try {
 </script>
 <script>const $ = (s) => document.querySelector(s);
 const N = { bed: ["🛏", "سرير"], tc: ["🗄", "خزانة TC"], cmeat: ["🍗", "لحم مطبوخ"], furnace: ["♨️", "فرن"], chest: ["📦", "صندوق"], codelock: ["🔢", "قفل برمز"], rock: ["🗿", "حجرة"], wood: ["🪵", "خشب"], stone: ["🪨", "حجر"], ore: ["🟤", "خام حديد"], sore: ["🟡", "خام كبريت"], metal: ["🔩", "حديد"], sulfur: ["🧂", "كبريت"], coal: ["⚫", "فحم"], powder: ["💥", "بارود"], hemp: ["🌿", "قنب"], cloth: ["🧵", "قماش"], berry: ["🫐", "توت"], bandage: ["🩹", "ضمادة"], patch: ["🟩", "لزقة علاج"], medkit: ["💉", "حقنة علاج H"], axe: ["🪓", "فأس"], pick: ["⛏️", "معول"], spear: ["🔱", "رمح"], bow: ["🏹", "قوس"], arrow: ["📍", "سهم"], pistol: ["🔫", "مسدس"], ammo: ["🔸", "طلقة"], rifle: ["⚔️", "بندقية"], tnt: ["🧨", "متفجرات"], hammer: ["🔨", "مطرقة التطوير"], lock: ["🔒", "قفل"], hore: ["💠", "خام عالي الجودة"], hqm: ["💎", "معدن عالي الجودة"], scrap: ["⚙️", "خردة"], fat: ["🧈", "دهن"], leather: ["🟫", "جلد"], bone: ["🦴", "عظم"], fuel: ["🛢", "وقود"], rope: ["🪢", "حبل"], gear: ["🔧", "تروس"], pipe: ["🧪", "أنبوب"], spring: ["🌀", "زنبرك"], tarp: ["⛺", "مشمع"], meat: ["🥩", "لحم"], corn: ["🌽", "ذرة"], pumpkin: ["🎃", "قرع"], mush: ["🍄", "فطر"] };
-const R = [["bed", 1, { cloth: 10, wood: 30 }], ["tc", 1, { wood: 200 }], ["furnace", 1, { stone: 50, wood: 20 }], ["codelock", 1, { metal: 15 }], ["hammer", 1, { wood: 50 }], ["chest", 1, { wood: 100 }], ["lock", 1, { wood: 30, metal: 5 }], ["axe", 1, { wood: 30, stone: 15 }], ["pick", 1, { wood: 30, stone: 25 }], ["spear", 1, { wood: 60, stone: 10 }], ["cloth", 5, { hemp: 10 }], ["bandage", 1, { cloth: 4 }], ["patch", 1, { cloth: 8 }], ["medkit", 1, { cloth: 12, metal: 10 }], ["bow", 1, { wood: 80, cloth: 5 }], ["arrow", 5, { wood: 15, stone: 5 }], ["metal", 5, { ore: 10, wood: 5 }], ["sulfur", 5, { sore: 10, wood: 5 }], ["coal", 5, { wood: 10 }], ["powder", 10, { sulfur: 10, coal: 10 }], ["pistol", 1, { metal: 40, cloth: 8 }], ["ammo", 8, { metal: 5, powder: 5 }], ["rifle", 1, { metal: 80, wood: 60 }], ["tnt", 1, { powder: 30, metal: 10, cloth: 5 }], ["hqm", 5, { hore: 10, wood: 10 }], ["fuel", 5, { fat: 3, cloth: 1 }], ["rope", 1, { cloth: 5 }], ["tarp", 1, { cloth: 10, rope: 1 }]];
+const R = [["bed", 1, { cloth: 10, wood: 30 }], ["tc", 1, { wood: 100 }], ["furnace", 1, { stone: 50, wood: 20 }], ["codelock", 1, { metal: 15 }], ["hammer", 1, { wood: 100 }], ["chest", 1, { wood: 100 }], ["lock", 1, { wood: 30, metal: 5 }], ["axe", 1, { wood: 30, stone: 15 }], ["pick", 1, { wood: 30, stone: 25 }], ["spear", 1, { wood: 60, stone: 10 }], ["cloth", 5, { hemp: 10 }], ["bandage", 1, { cloth: 4 }], ["patch", 1, { cloth: 8 }], ["medkit", 1, { cloth: 12, metal: 10 }], ["bow", 1, { wood: 80, cloth: 5 }], ["arrow", 5, { wood: 15, stone: 5 }], ["metal", 5, { ore: 10, wood: 5 }], ["sulfur", 5, { sore: 10, wood: 5 }], ["coal", 5, { wood: 10 }], ["powder", 10, { sulfur: 10, coal: 10 }], ["pistol", 1, { metal: 40, cloth: 8 }], ["ammo", 8, { metal: 5, powder: 5 }], ["rifle", 1, { metal: 80, wood: 60 }], ["tnt", 1, { powder: 30, metal: 10, cloth: 5 }], ["hqm", 5, { hore: 10, wood: 10 }], ["fuel", 5, { fat: 3, cloth: 1 }], ["rope", 1, { cloth: 5 }], ["tarp", 1, { cloth: 10, rope: 1 }]];
 N.candle = ["🕯️", "شمعة"];
 R.push(["candle", 1, { cloth: 1, wood: 10 }]);
 const B = { floor: ["أرضية خشب", { wood: 40 }], wall: ["جدار خشب", { wood: 30 }], roof: ["سقف خشب", { wood: 40 }], door: ["باب خشب", { wood: 60 }], basefloor: ["أساس", { wood: 50 }], stair: ["درج مستقيم", { wood: 60 }], spiral: ["درج ملتوي", { wood: 90 }], tstair: ["درج صعود ملتوي", { wood: 90 }], rroof: ["روف مائل", { wood: 40 }], doorway: ["فتحة باب", { wood: 25 }], winwall: ["جدار بنافذة", { wood: 25 }], halfwall: ["نصف جدار", { wood: 15 }], furnace: ["فرن", { furnace: 1 }], bed: ["سرير", { bed: 1 }], chest: ["صندوق", { chest: 1 }], tc: ["خزانة TC", { tc: 1 }], sroof: ["سقف مائل", { wood: 45 }], shelf: ["رفوف", { wood: 25 }], fence: ["سياج", { wood: 20 }], pillar: ["عمود", { wood: 15 }] };
@@ -562,6 +562,7 @@ function emit(n, x = S.x, z = S.z) {
     walked += d;
     if (walked > 1.9) {
       walked = 0;
+      if (document.querySelector("#cr.on, #pr.on")) return;
       emit("step");
       (_a = window.THUD) == null ? void 0 : _a.call(window);
     }
@@ -1017,18 +1018,10 @@ function die() {
     if (o) revive(o);
   };
 }
-function farSpot() {
-  for (let i = 0; i < 200; i++) {
-    const x = Math.random() * 700 - 350, z = Math.random() * 700 - 350, y = H(x, z);
-    if (Math.max(Math.abs(x), Math.abs(z)) < 90 || y < 0 || y > 6 || RTOWNS.some(([a, b]) => Math.hypot(x - a, z - b) < 60)) continue;
-    return { x, z };
-  }
-  return { x: 100, z: 100 };
-}
 function revive(o) {
-  const f = o || farSpot();
-  S.x = f.x;
-  S.z = f.z;
+  const a = Math.random() * 7, r = 20 + Math.random() * 80;
+  S.x = o ? o.x : Math.cos(a) * r;
+  S.z = o ? o.z : Math.sin(a) * r;
   S.hp = S.food = S.water = S.st = 100;
   S.tired = false;
   S.last = 100;
@@ -1411,7 +1404,6 @@ function join(i) {
   populate();
   rnd = Math.random;
   const had = load(i);
-  if (!had) Object.assign(S, farSpot());
   CUR = i;
   gx = 1e9;
   $("#start").style.display = "none";
@@ -1517,7 +1509,7 @@ function menu(step) {
   attacking = false;
   const me = $("#me");
   if (me) me.style.setProperty("display", step ? "none" : "block", "important");
-  $("#mbtn").innerHTML = step == 1 ? [1, 2, 3].map((i) => '<button onclick="join('.concat(i, ')">🌍 ').concat(["X1", "X2", "X3"][i - 1], "</button>")).join("") + '<button class="alt" onclick="menu()">↩ رجوع</button>' : step == "login" ? '<button onclick="menu(1)">التالي ◀</button><button class="alt" onclick="menu()">↩ رجوع</button>' : '<button class="big" onclick="menu(1)">▶ PLAY</button><button class="big alt" onclick="window.close();this.textContent=\'أغلق التبويب للخروج\'">✕ EXIT</button>';
+  $("#mbtn").innerHTML = step == 1 ? [1, 2, 3].map((i) => '<button onclick="join('.concat(i, ')">🌍 ').concat(["الغابة X1", "الوادي X2", "البحيرة X3"][i - 1], "</button>")).join("") + '<button class="alt" onclick="menu()">↩ رجوع</button>' : step == "login" ? '<button onclick="menu(1)">التالي ◀</button><button class="alt" onclick="menu()">↩ رجوع</button>' : '<button class="big" onclick="menu(1)">▶ PLAY</button><button class="big alt" onclick="window.close();this.textContent=\'أغلق التبويب للخروج\'">✕ EXIT</button>';
 }
 let rnd = Math.random;
 const respawn = (t, x, z, ms = ((_b) => (_b = ((_a) => (_a = window.wait_) == null ? void 0 : _a.call(window, t, x, z))()) != null ? _b : 3e4)()) => setTimeout(() => {
@@ -1538,16 +1530,9 @@ function spawn(type, px, pz) {
   g.scale.setScalar(0.8 + rnd() * 0.45);
   if (type == "wood") {
     const t = M3.tree.clone();
-    t.scale.set(12, 7.5, 12);
+    t.scale.setScalar(7.5);
     t.position.y = 3.7;
     g.add(t);
-  } else if (["wheat", "barley", "cotton", "hazelnut", "potato", "tomato"].includes(type)) {
-    const top = { wheat: 0xe8c04a, barley: 0xcdb56a, cotton: 0xffffff, hazelnut: 0x8a5a2b, potato: 0xb08a55, tomato: 0xd93a2b }[type];
-    for (let i = 0; i < 6; i++) {
-      const x = Math.cos(i) * 0.3, z = Math.sin(i) * 0.3;
-      mesh("cyl", 0x6d9a3a, g, x, 0.35, z, 0.04, 0.7, 0.04);
-      mesh("sph", top, g, x, 0.75, z, 0.16, type == "wheat" || type == "barley" ? 0.4 : 0.16, 0.16);
-    }
   } else if (type == "hemp" || type == "berry") {
     for (let i = 0; i < 6; i++) {
       const m = mesh("cone", i % 2 ? 7319114 : 5869371, g, Math.cos(i) * 0.3, 0.55, Math.sin(i) * 0.3, 0.18, 1.1, 0.18);
@@ -1620,74 +1605,10 @@ function spawn(type, px, pz) {
     if (type != "stone") for (let i = 0; i < 6; i++) mesh("rock", type == "ore" ? 11032364 : type == "hore" ? 5820648 : 14730806, g, Math.cos(i) * 0.75, 0.5 + i % 3 * 0.3, Math.sin(i) * 0.75, 0.22, 0.25, 0.22);
   }
   scene.add(g);
-  if (["hemp", "berry", "corn", "pumpkin", "mush", "grass", "wheat", "barley", "cotton", "hazelnut", "potato", "tomato"].includes(type)) {
-    g.clear();
-    cropModel(g, type);
-  }
-  res.push({ g, type, hp: ["wheat", "barley", "cotton", "hazelnut", "potato", "tomato", "hemp", "berry", "corn", "pumpkin", "mush", "grass", "mud", "dirt"].includes(type) ? 1 : type == "boar" || type == "barrel" ? 3 : 6 });
-}
-function cropModel(g, t) {
-  const m = (k, c, x, y, z, w, h, d, rz = 0, rx = 0) => {
-    const o = mesh(k, c, g, x, y, z, w, h, d);
-    o.rotation.z = rz;
-    o.rotation.x = rx;
-    return o;
-  };
-  const ring = (n, r, fn) => {
-    for (let i = 0; i < n; i++) {
-      const a = i * 2.4;
-      fn(Math.cos(a) * r, Math.sin(a) * r, i, a);
-    }
-  };
-  if (t == "wheat" || t == "barley") {
-    const c = t == "wheat" ? 0xd9ab3c : 0xcdbb73;
-    ring(7, 0.2, (x, z, i) => {
-      const h = 0.7 + (i % 3) * 0.08;
-      m("cyl", 0xb9a24e, x, h / 2, z, 0.018, h, 0.018, -x * 0.3, z * 0.3);
-      m("cone", c, x * 1.2, h + 0.08, z * 1.2, 0.055, 0.24, 0.055, -x * 0.5, z * 0.5);
-    });
-  } else if (t == "corn") {
-    ring(3, 0.16, (x, z, i, a) => {
-      m("cyl", 0x5d8f2e, x, 0.6, z, 0.035, 1.2, 0.035);
-      for (const y of [0.35, 0.75]) m("box", 0x6fae3a, x + Math.cos(a + y * 6) * 0.17, y, z + Math.sin(a + y * 6) * 0.17, 0.34, 0.015, 0.08, Math.cos(a + y * 6) * 0.5);
-      m("cyl", 0xf2cc3a, x + 0.07, 0.65, z, 0.06, 0.22, 0.06, -0.25);
-      m("cone", 0xd8c27a, x, 1.27, z, 0.05, 0.16, 0.05);
-    });
-  } else if (t == "pumpkin") {
-    ring(5, 0.34, (x, z) => m("sph", 0x3f7d2a, x, 0.09, z, 0.3, 0.05, 0.24));
-    for (const [x, w] of [[-0.09, 0.3], [0.09, 0.3], [0, 0.36]]) m("sph", x ? 0xd8701c : 0xee8a24, x, 0.2, 0, w, 0.34, 0.42);
-    m("cyl", 0x5c6b2a, 0, 0.42, 0, 0.05, 0.12, 0.05, 0.35);
-  } else if (t == "mush") {
-    ring(4, 0.2, (x, z, i) => {
-      const h = 0.14 + (i % 2) * 0.1;
-      m("cyl", 0xeee3cc, x, h / 2, z, 0.05, h, 0.05);
-      m("sph", i % 2 ? 0x9b5a34 : 0xb9774a, x, h, z, 0.22, 0.12, 0.22);
-    });
-  } else if (t == "grass" || t == "hemp") {
-    const hemp = t == "hemp";
-    if (hemp) m("cyl", 0x4f7a2c, 0, 0.55, 0, 0.04, 1.1, 0.04);
-    ring(hemp ? 12 : 11, hemp ? 0.17 : 0.2, (x, z, i) => hemp
-      ? m("cone", i % 2 ? 0x4f9a34 : 0x3f8229, x, 0.35 + i * 0.07, z, 0.06, 0.4, 0.02, -x * 6, z * 6)
-      : m("cone", i % 2 ? 0x7fbf45 : 0x5e9c33, x, 0.24, z, 0.035, 0.45 + (i % 3) * 0.1, 0.015, -x * 1.8, z * 1.8));
-  } else if (t == "cotton") {
-    ring(5, 0.22, (x, z, i) => {
-      const h = 0.45 + (i % 3) * 0.12;
-      m("cyl", 0x6e4a2c, x * 0.6, h / 2, z * 0.6, 0.025, h, 0.025, -x, z);
-      m("sph", 0xfbfaf4, x, h, z, 0.15, 0.14, 0.15);
-      m("sph", 0x4d7f30, x * 0.8, h * 0.6, z * 0.8, 0.18, 0.04, 0.11);
-    });
-  } else if (t == "potato") {
-    ring(6, 0.18, (x, z) => m("sph", 0x4c8a32, x, 0.3, z, 0.26, 0.16, 0.22));
-    ring(3, 0.34, (x, z) => m("sph", 0xb58a52, x, 0.07, z, 0.18, 0.12, 0.13));
-  } else {
-    m("cyl", 0x6e4a2c, 0, 0.3, 0, 0.05, 0.6, 0.05);
-    ring(5, 0.18, (x, z, i) => m("sph", i % 2 ? 0x3f7d2a : 0x55972f, x, 0.5 + (i % 3) * 0.13, z, 0.32, 0.24, 0.32));
-    const [c, w] = { tomato: [0xd9301f, 0.13], berry: [0x4350c8, 0.09], hazelnut: [0x9a6230, 0.09] }[t] || [0x888888, 0.1];
-    ring(6, 0.32, (x, z, i) => m("sph", c, x, 0.42 + (i % 3) * 0.14, z, w, w, w));
-  }
+  res.push({ g, type, hp: ["hemp", "berry", "corn", "pumpkin", "mush", "grass", "mud", "dirt"].includes(type) ? 1 : type == "boar" || type == "barrel" ? 3 : 6 });
 }
 function populate() {
-  Object.entries({ wood: 1250, stone: 780, ore: 520, sore: 120, hemp: 210, berry: 170, hore: 60, corn: 90, pumpkin: 90, mush: 90, grass: 120, wheat: 90, barley: 70, cotton: 70, hazelnut: 60, potato: 70, tomato: 70 }).forEach(([t, n]) => {
+  Object.entries({ wood: 1250, stone: 780, ore: 520, sore: 120, hemp: 210, berry: 170, hore: 60, corn: 90, pumpkin: 90, mush: 90 }).forEach(([t, n]) => {
     while (n--) spawn(t);
   });
 }
@@ -2380,18 +2301,6 @@ hb.onpointerdown = (e) => {
 };
 hb.onpointerup = hb.onpointercancel = () => attacking = false;
 function aim(list, range, cone) {
-  if (list === res) {
-    ray.setFromCamera(mid, cam);
-    ray.far = range + 3;
-    const close = res.filter((o) => Math.hypot(o.g.position.x - S.x, o.g.position.z - S.z) < range + 1);
-    const h = ray.intersectObjects(close.map((o) => o.g), true)[0];
-    if (h) {
-      let m = h.object;
-      while (m.parent && m.parent != scene) m = m.parent;
-      return close.find((o) => o.g == m) || null;
-    }
-    return close.find((o) => !["wood", "stone", "ore", "sore", "hore", "barrel", "crate", "boar"].includes(o.type) && ray.ray.distanceToPoint(o.g.position.clone().setY(o.g.position.y + 0.4)) < 0.3) || null;
-  }
   let best = null, bd = range;
   for (const o of list) {
     const dx = o.g.position.x - S.x, dz = o.g.position.z - S.z, d = Math.hypot(dx, dz);
@@ -2521,7 +2430,7 @@ function attack() {
     if (!gun && held) hitBuild();
     return ui();
   }
-  const t = r.type, tool = t == "wood" ? "axe" : "pick", small = ["hemp", "berry", "corn", "pumpkin", "mush", "grass", "mud", "dirt"].includes(t), n = small ? 5 : held == tool || held == (tool == "axe" ? "stoneaxe" : "shortpick") ? 18 : held == "rock" ? 10 : 6;
+  const t = r.type, tool = t == "wood" ? "axe" : "pick", small = ["hemp", "berry", "corn", "pumpkin", "mush", "grass", "mud", "dirt"].includes(t), n = t == "hemp" ? 3 : small ? 5 : held == tool || held == (tool == "axe" ? "stoneaxe" : "shortpick") ? 18 : held == "rock" ? 10 : 6;
   if (!small && !(t == "barrel" || t == "crate" || t == "boar" ? held : ["rock", "axe", "stoneaxe", "pick", "shortpick"].includes(held))) {
     cool = 0.8;
     return say(t == "barrel" || t == "crate" || t == "boar" ? "تحتاج أداة أو سلاحاً" : "تحتاج حجرة أو فأساً أو معولاً");
@@ -2540,7 +2449,7 @@ function attack() {
     let got_ = n * bonus;
     if (TOT) {
       // القيم الأساسية للسيرفر x3، و x2 ثلثاها، و x1 ثلثها
-      const m = [2 / 3, 4 / 3, 2][CUR - 1] || 2 / 3;
+      const m = [1 / 3, 2 / 3, 1][CUR - 1] || 1 / 3;
       const lv = held == "stoneaxe" || held == "shortpick" ? 1 : held == "axe" || held == "pick" ? 2 : 0;
       const isPick = held == "pick" || held == "shortpick", use = isPick || t == "wood" ? lv : 0;
       let per = [5, 20, 30][use];
@@ -2557,7 +2466,7 @@ function attack() {
   if (t == "crate") say("📦");
   else if (t != "barrel") {
     for (const k in loot) {
-      if (!TOT) loot[k] = Math.ceil(loot[k] * RATE);
+      if (!TOT && k != "hemp") loot[k] = Math.ceil(loot[k] * RATE);
       give(k, loot[k]);
     }
     say(Object.keys(loot).map((k) => "+" + loot[k] + " " + N[k][1]).join(" "));
@@ -2865,12 +2774,12 @@ function use(k) {
     S.food = Math.min(100, S.food + 8);
     S.water = Math.min(100, S.water + 5);
   } else if (k == "bandage" || k == "patch" || k == "medkit") {
-    const wait = 3000 - (performance.now() - (window.healAt ?? -3000));
-    if (wait > 0) return say("انتظر " + Math.ceil(wait / 1000) + " ثوانٍ للعلاج مرة أخرى");
-    if (S.hp + (window.healPool || 0) >= 100) return say("صحتك ممتلئة");
-    window.healAt = performance.now();
+    const wait = Math.ceil((+localStorage.getItem("healAt") - Date.now()) / 1000);
+    if (wait > 0) return say("⏳ انتظر " + Math.floor(wait / 60) + ":" + String(wait % 60).padStart(2, "0") + " للعلاج مرة أخرى");
+    if (S.hp >= 100) return say("صحتك كاملة");
     inv[k]--;
-    window.healPool = Math.min(100 - S.hp, (window.healPool || 0) + { bandage: 20, patch: 45, medkit: 100 }[k]);
+    S.hp = Math.min(100, S.hp + { bandage: 10, patch: 25, medkit: 50 }[k]);
+    localStorage.setItem("healAt", Date.now() + 180000);
   } else held = held == k ? "" : k;
   if (["furnace", "bed", "tc", "chest", "bigbox", "ltable", "turret", "aa", "solar", "windmill", "splitter", "efurnace", "lamp", "breaker", "ecandle", "battery"].includes(k)) preview(held ? k : "");
   else if (["furnace", "bed", "tc", "chest", "bigbox", "ltable", "turret", "aa", "solar", "windmill", "splitter", "efurnace", "lamp", "breaker", "ecandle", "battery"].includes(gk)) preview("");
@@ -3350,7 +3259,7 @@ requestAnimationFrame(loop);
     const old = q;
     if (fps < 32) q = Math.max(0.45, q - 0.15);
     else if (fps > 52) q = Math.min(1, q + 0.05);
-    if (q !== window.lastQ) { window.lastQ = q; ren.setPixelRatio(Math.min(devicePixelRatio, +($("#gfx").value || 1)) * Math.max(0.7, q)); }
+    if (false) ren.setPixelRatio(Math.min(devicePixelRatio, +($("#gfx").value || 1)) * q);
   };
   requestAnimationFrame(tick);
   const keep = () => { try { if ($("#start").style.display == "none" && !dead) save(); } catch (e) {} };
@@ -3759,26 +3668,14 @@ var joined = 0;
         continue;
       }
       seen[k] = 1;
-      const q = b.q, T = now - b.off - (b.dl = (b.dl || 150) + (Math.max(66, Math.min(350, (b.gap || 33) * 1.5 + (b.jit || 0))) - (b.dl || 150)) * 0.03);
+      const q = b.q, T = now - b.off - (b.dl = (b.dl || 150) + (Math.max(110, Math.min(450, (b.gap || 60) + (b.jit || 0))) - (b.dl || 150)) * 0.03);
       while (q.length > 2 && q[1].ts <= T) q.shift();
-      const A = q[0], B2 = q[1] || A, u = B2.ts > A.ts ? Math.max(0, Math.min(1.6, (T - A.ts) / (B2.ts - A.ts))) : 1, L = (a, c) => a + (c - a) * u, far2 = Math.hypot(B2.x - A.x, B2.z - A.z) > 8;
+      const A = q[0], B2 = q[1] || A, u = B2.ts > A.ts ? Math.max(0, Math.min(1.25, (T - A.ts) / (B2.ts - A.ts))) : 1, L = (a, c) => a + (c - a) * u, far2 = Math.hypot(B2.x - A.x, B2.z - A.z) > 8;
       p.x = far2 ? B2.x : L(A.x, B2.x);
       p.z = far2 ? B2.z : L(A.z, B2.z);
       p.yaw = A.yaw + Math.atan2(Math.sin(B2.yaw - A.yaw), Math.cos(B2.yaw - A.yaw)) * Math.min(1, u);
       p.pt = L(A.pt, B2.pt);
       p.y = Math.max(0, L(A.y, B2.y));
-      /* تنعيم إضافي يمنع القفزات */
-      const dt = Math.min(0.1, (now - (p.fr || now)) / 1000), e = 1 - Math.exp(-dt * 28);
-      p.fr = now;
-      if (p.sx === void 0 || Math.hypot(p.x - p.sx, p.z - p.sz) > 8) { p.sx = p.x; p.sz = p.z; p.sy = p.y; p.sr = p.yaw; }
-      p.sx += (p.x - p.sx) * e;
-      p.sz += (p.z - p.sz) * e;
-      p.sy += (p.y - p.sy) * e;
-      p.sr += Math.atan2(Math.sin(p.yaw - p.sr), Math.cos(p.yaw - p.sr)) * e;
-      p.x = p.sx; p.z = p.sz; p.y = p.sy; p.yaw = p.sr;
-      /* الراكب يثبت في مقعده على المركبة المرسومة */
-      const seat_ = p.vi >= 0 && window.VEH && window.VEH.seatPos(p.vi, p.vs || 0);
-      if (seat_) { p.x = seat_.x; p.z = seat_.z; p.y = seat_.y - H(seat_.x, seat_.z); }
       const g = av[k] || (av[k] = avatar2()), moved = !(p.vi >= 0) && Math.hypot(B2.x - A.x, B2.z - A.z) > 0.03 && u < 1.2;
       draw12(k, p, g, moved);
     }
@@ -4083,12 +3980,12 @@ var joined = 0;
     tx({ id, lt: Date.now() % 1000 < 50 ? SL.loot() : void 0, ts: performance.now(), n: name, tm: P2P.tm || "", fp: S.pid || "", y: window.JY || 0, pid: (peer == null ? void 0 : peer.id) || "", mk: S.mask ? 1 : 0, bp: S.bp ? 1 : 0, ar: PARTS.map((p) => {
       var _a2;
       return ((_a2 = S.arm) == null ? void 0 : _a2[p]) || "";
-    }), x: S.x, z: S.z, y: (window.JY || 0) + liftY(), yaw, pt: pitch, h: held, s: stance, d: dead, a: (attacking && (window.atkAt = performance.now()), performance.now() - (window.atkAt ?? -1e9) < 300 ? 1 : 0), ...(_a = window.VEH) == null ? void 0 : _a.state() });
-  }, 33);
+    }), x: S.x, z: S.z, y: (window.JY || 0) + liftY(), yaw, pt: pitch, h: held, s: stance, d: dead, a: attacking ? 1 : 0, ...(_a = window.VEH) == null ? void 0 : _a.state() });
+  }, 50);
   function wsLink(room) {
     leave2();
     const ws = window.WSK = new WebSocket((location.protocol == "https:" ? "wss://" : "ws://") + location.host + "/ws?room=" + room);
-    const link = { open: true, send: (m) => ws.readyState == 1 && !(m && m.ts && m.id && ws.bufferedAmount > 32768) && ws.send(JSON.stringify(m)), close() {} };
+    const link = { open: true, send: (m) => ws.readyState == 1 && ws.send(JSON.stringify(m)), close() {} };
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
       if (m.promote) { host = null; conns = [link]; return full(); }
@@ -4790,7 +4687,7 @@ var joined = 0;
       if (!g) continue;
       const e = lab[k] || (lab[k] = el("div", "", tags)), t = mate(k), d = Math.hypot(p.x - S.x, p.z - S.z);
       v.set(g.position.x, g.position.y + (p.s == 2 ? 0.9 : 2.25), g.position.z).project(cam);
-      if (off || p.d || v.z > 1 || d > (t ? 300 : 80)) {
+      if (off || p.d || p.s || v.z > 1 || d > (t ? 300 : 80)) {
         e.style.display = "none";
         continue;
       }
@@ -5071,18 +4968,19 @@ const arrowWall = (a, b) => {
     if (S.q.length >= 6) return say("قائمة التصنيع ممتلئة");
     const cost = Object.fromEntries(Object.entries(c).map(([m, v]) => [m, v * q])), one = mats.includes(k), d = k == "arrow" ? 1 : one ? 3 : TIME[k];
     pay(cost);
-    const rate = k == "powder" ? 10 : k != "rocket" && (AMMO[k] || k == "ammo") ? 5 : 0;
-    if (rate) S.q.push({ k, g: rate, left: n * q * (k == "powder" ? 2 : 1), n: Math.ceil(n * q * (k == "powder" ? 2 : 1) / rate), d: 1, t: 1, f: at == "furnace" });
+    const rate = k == "powder" || k != "rocket" && (AMMO[k] || k == "ammo") ? 3 : 0;
+    if (rate) S.q.push({ k, g: rate, left: 3 * q, n: q, d: 1, t: 1, f: at == "furnace" });
     else if (k == "rocket") S.q.push({ k, g: 1, n: n * q, d: 10, t: 10, f: at == "furnace" });
-    else S.q.push({ k, g: one ? 1 : n, n: one ? n * q : q, d, t: d, f: at == "furnace" });
+    else S.q.push({ k, g: 1, n: q, d, t: d, f: at == "furnace" });
     ui();
   };
+  addEventListener("load", () => R.forEach((r) => r[1] = r[0] == "powder" || r[0] != "rocket" && (AMMO[r[0]] || r[0] == "ammo") ? 3 : 1));
   KEYS.push("lr");
   N.ltable = ["📚", "طاولة التعلم"];
   B.ltable = ["طاولة التعلم", { ltable: 1 }];
   R.push(["ltable", 1, { wood: 150, stone: 50 }]);
   TIME.ltable = 8;
-  N.turret = ["🔫", "تورنت"]; N.aa = ["🚀", "دفاع جوي"]; P.turret = 800; P.boom = 250;
+  N.turret = ["🔫", "تورنت"]; N.aa = ["🚀", "دفاع جوي"]; P.turret = 800;
   R.push(["turret", 1, { metal: 100, wood: 50 }]); R.push(["aa", 1, { metal: 250, wood: 100 }]);
   TIME.turret = 20; TIME.aa = 30;
   const tc = CAT.find((c) => c[1].includes("chest"));
@@ -5339,7 +5237,7 @@ const arrowWall = (a, b) => {
   };
   const aimed = () => {
     const r = aim(res, 3.2, 0.6);
-    return r && ["hemp", "berry", "corn", "pumpkin", "mush", "grass", "wheat", "barley", "cotton", "hazelnut", "potato", "tomato"].includes(r.type) && sees(r.g.position) ? r : null;
+    return r && r.type == "hemp" && sees(r.g.position) ? r : null;
   };
   const b = document.createElement("button");
   b.textContent = "✋ التقاط";
@@ -5348,13 +5246,13 @@ const arrowWall = (a, b) => {
   b.onclick = () => {
     const r = aimed();
     if (!r) return;
-    const t = r.type, n = t == "hemp" ? Math.ceil(5 * RATE) : 1, p = r.g.position.clone();
-    give(t, n);
+    const n = 3, p = r.g.position.clone();
+    give("hemp", n);
     hear("leaf", S.x, S.z);
-    say("+" + n + " " + N[t][1]);
+    say("+" + n + " " + N.hemp[1]);
     scene.remove(r.g);
     res.splice(res.indexOf(r), 1);
-    setTimeout(() => spawn(t, p.x, p.z), 18e4);
+    setTimeout(() => spawn("hemp", p.x, p.z), 3e4);
     b.style.display = "none";
     save();
     ui();
@@ -5838,12 +5736,23 @@ const arrowWall = (a, b) => {
   };
   const KEY = () => "surv-bought-" + CUR;
   const bought = () => { try { return JSON.parse(localStorage.getItem(KEY())) || []; } catch (e) { return []; } };
+  const enlarge = (v) => {
+    if (v.big) return;
+    v.big = 1;
+    v.g.scale.setScalar(1.25);
+    mesh("box", 0x55602a, v.g, 0, 2.85, 3.7, 0.55, 1.7, 0.9);
+    const r = v.spin[0].clone();
+    r.position.set(0, 3.8, 3.7);
+    v.g.add(r);
+    v.spin.push(r);
+    for (const a of [-0.8, 0.8]) mesh("box", 0x8a4a22, v.g, a, 0.9, 0, 0.1, 0.7, 2);
+  };
   let loaded = null;
   setInterval(() => {
     if (loaded === CUR) return;
     loaded = CUR;
     V.forEach((v) => place(v, 5000, 5000));
-    bought().forEach((b) => (grow(b[0]), V[b[0]]) && (place(V[b[0]], b[1], b[2]), V[b[0]].n = 1));
+    bought().forEach((b) => (grow(b[0]), V[b[0]]) && (place(V[b[0]], b[1], b[2]), V[b[0]].n = 1, b[3] && enlarge(V[b[0]])));
   }, 700);
   const city = new THREE.Group();
   scene.add(city);
@@ -5888,7 +5797,7 @@ const arrowWall = (a, b) => {
   sc_.width = 256;
   sc_.height = 192;
   const k = sc_.getContext("2d");
-  k.fillStyle = "#4da3ff";
+  k.fillStyle = "#ffd21f";
   k.fillRect(0, 0, 256, 192);
   k.font = "80px sans-serif";
   k.textAlign = "center";
@@ -5919,7 +5828,7 @@ const arrowWall = (a, b) => {
   [["car", "🚗 سيارة", 500], ["heli", "🚁 مروحية", 750]].forEach(([kind, name, price]) => {
     const b = document.createElement("button");
     b.textContent = name + " — " + price + " ⚙️";
-    b.style.cssText = "padding:10px 14px;background:#1f6fd0;color:#fff;border:0;border-radius:10px";
+    b.style.cssText = "padding:10px 14px";
     b.onclick = () => {
       const free = V.map((v, i) => i).filter((i) => V[i].k == kind && V[i].home[0] == 5000 && V[i].x > 4000);
       if (!free.length) {
@@ -5934,6 +5843,7 @@ const arrowWall = (a, b) => {
       place(V[i], x, z);
       V[i].n++;
       window.NET && NET.send({ vh: [pack(i)] });
+      if (kind == "big") enlarge(V[i]);
       try { localStorage.setItem(KEY(), JSON.stringify(bought().concat([[i, x, z, kind == "big"]]))); } catch (e) {}
       save();
       ui();
@@ -5941,18 +5851,16 @@ const arrowWall = (a, b) => {
     };
     shop.append(b);
   });
-  shop.className = "shopbox"; shop.dataset.x = 2; shop.dataset.z = 17.3; shop.style.display = "none";
+  setInterval(() => shop.style.display = !dead && me < 0 && Math.hypot(S.x - 2, S.z - 17.3) < 2.8 ? "flex" : "none", 300);
   setInterval(() => V.forEach((v) => v.g.visible = !(window.VV && window.VV[V.indexOf(v)] || v).down && Math.hypot(v.g.position.x - S.x, v.g.position.z - S.z) < 130), 500);
   /* متجر الدروع ومتجر الأسلحة الخفيفة */
-  const kiosk = (x, z, color, icon, title, items, rot) => {
+  const kiosk = (x, z, color, icon, title, items) => {
     const g = at(x, z);
-    if (z > 0) g.rotation.y = Math.PI;
-    if (rot !== void 0) g.rotation.y = rot;
     mesh("box", color, g, 0, 1.25, 0, 1.8, 2.5, 0.5);
     const cv = document.createElement("canvas");
     cv.width = cv.height = 128;
     const c = cv.getContext("2d");
-    c.fillStyle = "#4da3ff";
+    c.fillStyle = "#ffd21f";
     c.fillRect(0, 0, 128, 128);
     c.font = "80px sans-serif";
     c.textAlign = "center";
@@ -5970,7 +5878,7 @@ const arrowWall = (a, b) => {
     for (const [key, qty, price] of items) {
       const b = document.createElement("button");
       b.textContent = ((N[key] || [])[1] || key) + (qty > 1 ? " ×" + qty : "") + " — " + price + " ⚙️";
-      b.style.cssText = "padding:8px;background:#1f6fd0;color:#fff;border:0;border-radius:8px";
+      b.style.cssText = "padding:8px";
       b.onclick = () => {
         if ((inv.scrap || 0) < price) return say("الخردة لا تكفي");
         pay({ scrap: price });
@@ -5981,73 +5889,13 @@ const arrowWall = (a, b) => {
       };
       box.append(b);
     }
-    box.style.top = "12%";
-    box.style.background = "#0d3f80ee";
-    box.style.maxHeight = "70%";
-    box.style.overscrollBehavior = "contain";
-    let y0 = 0, ly = 0, lt = 0, vel = 0, drag = false, raf = 0;
-    box.addEventListener("touchstart", (e) => {
-      cancelAnimationFrame(raf);
-      y0 = ly = e.touches[0].clientY;
-      lt = e.timeStamp;
-      vel = 0;
-      drag = false;
-      e.stopPropagation();
-    }, { passive: true });
-    box.addEventListener("touchmove", (e) => {
-      const y = e.touches[0].clientY, d = ly - y;
-      box.scrollTop += d;
-      vel = d / Math.max(e.timeStamp - lt, 1) * 16;
-      ly = y;
-      lt = e.timeStamp;
-      if (Math.abs(y - y0) > 8) drag = true;
-      e.preventDefault();
-      e.stopPropagation();
-    }, { passive: false });
-    box.addEventListener("touchend", (e) => {
-      e.stopPropagation();
-      if (e.timeStamp - lt > 80) vel = 0;
-      (function glide() {
-        if (!drag || Math.abs(vel) < 0.5) return;
-        box.scrollTop += vel;
-        vel *= 0.94;
-        raf = requestAnimationFrame(glide);
-      })();
-    }, { passive: true });
-    box.addEventListener("click", (e) => {
-      if (drag) {
-        drag = false;
-        e.stopPropagation();
-        e.preventDefault();
-      }
-    }, true);
     document.body.append(box);
-    box.className = "shopbox"; box.dataset.x = x; box.dataset.z = z; box.style.display = "none";
-    return box;
+    setInterval(() => box.style.display = !dead && me < 0 && Math.hypot(S.x - x, S.z - z) < 2.8 ? "grid" : "none", 300);
   };
   const armorItems = [];
-  for (const [t, price] of [["l", 80], ["b", 150], ["m", 250], ["q", 350]]) for (let i = 0; i < 4; i++) armorItems.push(["ar_" + t + i, 1, price]);
-  kiosk(-19, -14.25, 0x1f6fd0, "🛡", "متجر الدروع", armorItems);
-  kiosk(19, -14.25, 0x1f6fd0, "🔫", "متجر الأسلحة الخفيفة", [["pistol", 1, 120], ["g17", 1, 140], ["m1911", 1, 180], ["revolver", 1, 220], ["skorpion", 1, 280], ["uzi", 1, 320], ["turret", 1, 800], ["aa", 1, 750]]);
-  kiosk(-19, 14.25, 0x1f6fd0, "🔸", "متجر الرصاص", [["a9", 30, 100], ["a45", 30, 150], ["a12", 16, 180], ["a556", 30, 230], ["a762", 30, 260], ["a308", 10, 280], ["boom", 10, 400]]);
-  const farmBox = kiosk(-3.25, 21, 0x1f6fd0, "🌾", "بيع المزروعات", [], -Math.PI / 2);
-  for (const [k, name, price] of [["hemp", "قنب"], ["berry", "توت"], ["corn", "ذرة"], ["pumpkin", "يقطين"], ["mush", "فطر"], ["grass", "حشائش"], ["wheat", "قمح"], ["barley", "شعير"], ["cotton", "قطن"], ["hazelnut", "بندق"], ["potato", "بطاطا"], ["tomato", "طماطم"]].map((a) => [...a, { hazelnut: 8, pumpkin: 7, cotton: 6, tomato: 6, mush: 5, potato: 5, berry: 4, corn: 4 }[a[0]] || 3])) {
-    const b = document.createElement("button");
-    b.dataset.crop = k;
-    b.textContent = "بع كل " + name + " (" + price + " ⚙️ للحبة)";
-    b.style.cssText = "grid-column:1/-1;padding:9px;background:#1f6fd0;color:#fff;border:0;border-radius:8px";
-    b.onclick = () => {
-      const n = inv[k] | 0;
-      if (!n) return say("ليس لديك " + name);
-      pay({ [k]: n });
-      give("scrap", n * price);
-      if (!inv[k]) delete inv[k];
-      save();
-      ui();
-      say("بعت " + n + " وحصلت على " + n * price + " خردة");
-    };
-    farmBox.append(b);
-  }
+  for (const [t, price] of [["l", 100], ["b", 200], ["m", 350], ["q", 600]]) for (let i = 0; i < 4; i++) armorItems.push(["ar_" + t + i, 1, price]);
+  kiosk(-10, -17, 0x8a2f2f, "🛡", "متجر الدروع", armorItems);
+  kiosk(10, -17, 0x2f6b3a, "🔫", "متجر الأسلحة الخفيفة", [["pistol", 1, 120], ["g17", 1, 140], ["m1911", 1, 180], ["revolver", 1, 220], ["skorpion", 1, 280], ["uzi", 1, 320], ["a9", 30, 40], ["a45", 30, 60]]);
   let me = -1, seat = 0, up = 0, room = 0;
   const seatPos = (i, s) => {
     const v = V[i];
@@ -6073,7 +5921,7 @@ const arrowWall = (a, b) => {
   let last0 = performance.now();
   const glide = (now) => {
     requestAnimationFrame(glide);
-    const dt = Math.min(0.1, Math.max(0, (now - last0) / 1000)), k = 1 - Math.exp(-dt * 12);
+    const dt = Math.min(0.1, Math.max(0, (now - last0) / 1000)), k = 1 - Math.exp(-dt * 10);
     last0 = now;
     V.forEach((v, i) => {
       const g = v.tg;
@@ -6627,9 +6475,40 @@ const arrowWall = (a, b) => {
   const vbar = document.createElement("div");
   vbar.style.cssText = "direction:ltr;display:none;align-items:center;gap:4px;width:100%;margin-top:3px;font-size:10px;line-height:1;pointer-events:none";
   vbar.innerHTML = '<span></span><div style="flex:1;height:5px;background:#0008;border-radius:3px;overflow:hidden"><div style="height:100%;background:#4ac7e8;width:100%;transition:width 1s linear"></div></div>';
+  let clankAt = 0, noise = null;
+  const clank = (p) => {
+    const d0 = Math.hypot(p.x - S.x, p.z - S.z);
+    if (!actx || d0 > 70 || performance.now() - clankAt < 70) return;
+    clankAt = performance.now();
+    const t = actx.currentTime, out = actx.createGain();
+    out.gain.value = me >= 0 && d0 < 6 ? 0.9 : 0.6 * (1 - d0 / 70);
+    out.connect(actx.destination);
+    const tone = (src, peak, len) => {
+      const g = actx.createGain();
+      g.gain.setValueAtTime(peak, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      src.connect(g);
+      g.connect(out);
+      src.start(t);
+      src.stop(t + len);
+    };
+    [523, 1371, 2213, 3187].forEach((f, k) => {
+      const o = actx.createOscillator();
+      o.frequency.value = f * (0.96 + Math.random() * 0.08);
+      tone(o, 0.4 / (k + 1), 0.35 - k * 0.05);
+    });
+    if (!noise) {
+      noise = actx.createBuffer(1, actx.sampleRate * 0.05, actx.sampleRate);
+      noise.getChannelData(0).forEach((_, k, a) => a[k] = Math.random() * 2 - 1);
+    }
+    const n = actx.createBufferSource();
+    n.buffer = noise;
+    tone(n, 0.6, 0.05);
+  };
   const vhurt = (i, d) => {
     const u = V[i];
     if (!u || u.down || SAFE(u.g.position.x, u.g.position.z)) return;
+    clank(u.g.position);
     u.hp = (u.hp === void 0 ? vmax(u) : u.hp) - d;
     if (u.hp > 0) return;
     explode(u.g.position.clone());
@@ -6740,7 +6619,7 @@ const arrowWall = (a, b) => {
       v2.tz = (v2.tz || 0) + (tz - (v2.tz || 0)) * Math.min(1, dt * 3);
       v2.g.rotation.set(v2.tx, d.r, v2.tz, "YXZ");
       v2.g.visible = Math.hypot(d.x - S.x, d.z - S.z) < 130;
-      if (d.y - ground(v2) > 0.3 || (h ? v2.w > 0.01 || taken.has(i2) : mine && v2.f > 0 || taken.has(i2))) v2.spin.forEach((o) => o.rotation.y += dt * (h ? 22 * Math.max(0.15, v2.w || 0) : 22));
+      if (d.y - ground(v2) > 0.3 || mine && v2.f > 0 || taken.has(i2)) v2.spin.forEach((o) => o.rotation.y += dt * (h ? 3 + 19 * (v2.w || 0) : 22));
       if (h) v2.w = (mine || taken.has(i2)) && v2.f > 0 ? Math.min(1, (v2.w || 0) + dt / 8) : Math.max(0, (v2.w || 0) - dt / 3);
     });
     if (me >= 0) {
@@ -7900,7 +7779,7 @@ setInterval(function(){lamp2.intensity=held=='candle'&&!dead?1.4+Math.random()*.
 window.RECS=[];[[0,0]].forEach(function(town){var rx=town[0]+9,rz=town[1]+9;
 (function(){for(var d=9;d<30;d+=2)for(var i=0;i<16;i++){var x=town[0]+Math.cos(i*Math.PI/8+.8)*d,z=town[1]+Math.sin(i*Math.PI/8+.8)*d;
  if(roadDist(x,z)>8&&[[0,0],[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2]].every(function(o){return!blocked(x+o[0],z+o[1])})){rx=x;rz=z;return}}})();
-rx=19;rz=13.8;RECS.push([rx,rz]);var g=new THREE.Group();g.position.set(rx,Math.max(H(rx,rz),0),rz);g.rotation.y=Math.PI;
+RECS.push([rx,rz]);var g=new THREE.Group();g.position.set(rx,H(rx,rz),rz);
 (function(){var B=function(c,x,y,z,w,h,d){return mesh('box',c,g,x,y,z,w,h,d)};
  B(0x2e3338,0,.08,0,2,.16,1.4);B(0x3f7356,0,.75,0,1.6,1.15,1.1);B(0x2f5a43,0,1.36,0,1.72,.1,1.2);
  [-.82,.82].forEach(function(x){[-.56,.56].forEach(function(z){B(0x9aa3ab,x,.75,z,.1,1.35,.1)})});
@@ -8234,17 +8113,13 @@ var src=o.pw&&built.find(function(b){return b.k==o.pw.k&&b.x==o.pw.x&&b.z==o.pw.
 if(src&&POW(src))ch+=100/150;else{var r=load(o,0);if(r)ch-=r==2?100/300:100/600}
 o.ch=Math.max(0,Math.min(100,ch));paint(o)});if(++n%15==0&&built.some(function(o){return o.k=='battery'}))save()},1000);
 /* المطرقة تشيل اللمبات والبطارية */
-var ask,askAt=0,up0=upgrade,KINDS=/^(lamp|ecandle|battery|solar)$/;upgrade=function(){var o=aimedBuild();if(!o){var h=AIM(6);o=h&&h.o}
-if(o&&/^(turret|aa)$/.test(o.k)){
-if(o.own!=UID)return say('هذا ليس لك');
-if(Date.now()-askAt<1000)return;askAt=Date.now();
-act('pickup',o,'x',1);say('رجع إلى حقيبتك مع ما فيه');save();return ui()}
+var ask,askAt=0,up0=upgrade,KINDS=/^(lamp|ecandle|battery)$/;upgrade=function(){var o=aimedBuild();
 if(!o||!KINDS.test(o.k)){var d=cam.getWorldDirection(new THREE.Vector3()),best=.25;built.forEach(function(b){if(!b.g3||!/^(lamp|ecandle)$/.test(b.k))return;var p=new THREE.Box3().setFromObject(b.g3).getCenter(new THREE.Vector3()).sub(cam.position);if(p.length()<5){var a=d.angleTo(p);if(a<best){best=a;o=b}}})}
 if(o&&/^(chest|bigbox)$/.test(o.k)){
 if(window.DENIED&&DENIED(o.x,o.z)||(o.lock||o.code)&&o.own!=UID)return say('الصندوق مقفل أو لا تملك صلاحية');
-if(o!==ask||Date.now()-askAt>3000){ask=o;askAt=Date.now()+0;return say('اضغط مرة أخرى لشيل الصندوق')}
+if(o!==ask||Date.now()-askAt>3000){ask=o;askAt=Date.now()+0;return say('اضغط مرة أخرى لكسر الصندوق')}
 if(Date.now()-askAt<500)return;
-spill(o);scene.remove(o.g3);built.splice(built.indexOf(o),1);inv[o.k]=(inv[o.k]||0)+1;ask=null;say('رجع الصندوق إلى حقيبتك');emit('break');save();return ui()}
+spill(o);scene.remove(o.g3);built.splice(built.indexOf(o),1);emit('break');save();return ui()}
 if(!o||!KINDS.test(o.k))return up0.apply(this,arguments);
 if(window.DENIED&&DENIED(o.x,o.z))return say('لا تملك صلاحية هنا');
 scene.remove(o.g3);built.splice(built.indexOf(o),1);inv[o.k]=(inv[o.k]||0)+1;say('رجعت إلى حقيبتك');save();ui()};
@@ -8544,339 +8419,4 @@ var last=0,on=false;
 <script>(function(){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:34px;font-size:10px;opacity:.85;transform:translateX(-50%);z-index:99999;display:none;color:#fff;padding:1px 7px;border-radius:12px;font-size:13px;pointer-events:none;white-space:nowrap';document.body.append(t);
 setInterval(function(){var d=typeof S!=='undefined'&&S?Math.hypot(Math.max(Math.abs(S.x)-28,0),Math.max(Math.abs(S.z)-28,0)):999,on=d<=20&&document.querySelector('#start').style.display=='none';t.style.display=on?'block':'none';if(!on)return;
 t.textContent=d?'🛡 '+Math.ceil(d)+' م':'🛡 آمن';t.style.background=d?'#8a6a10dd':'#14693add'},250)})();</script>
-<script>
-/* العلاج التدريجي: الأخضر الداكن يظهر أولاً ثم يلحق به الدم */
-(function () {
-  let last = performance.now(), shown = 0;
-  TIME.bandage = 1;
-  TIME.patch = 2;
-  TIME.medkit = 3;
-  (function tick(now) {
-    requestAnimationFrame(tick);
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-    last = now;
-    let pool = window.healPool || 0;
-    if (dead || S.hp <= 0 || S.hp >= 100) pool = 0;
-    if (pool > 0) {
-      const d = Math.min(pool, 10 * dt, 100 - S.hp);
-      S.hp += d;
-      pool -= d;
-    }
-    window.healPool = pool;
-    const bar = document.querySelector("#stats .bar"), fill = bar && bar.querySelector("i");
-    if (!fill) return;
-    const hp = Math.max(0, Math.min(100, S.hp)), goal = Math.min(100, hp + pool);
-    shown = pool > 0 ? Math.min(goal, Math.max(shown, hp) + 90 * dt) : hp;
-    fill.style.width = hp + "%";
-    bar.style.backgroundImage = shown > hp ? `linear-gradient(90deg, transparent ${hp}%, #1d5c2a ${hp}%, #1d5c2a ${shown}%, transparent ${shown}%)` : "";
-  })(last);
-})();
-</script>
-<script>
-/* نظام الزراعة */
-(function () {
-  const C = { hemp: ["قنب", 0x6fbf3a], berry: ["توت", 0x4a5bd6], corn: ["ذرة", 0xf2d13c], pumpkin: ["يقطين", 0xe8842a], mush: ["فطر", 0xc9785a], grass: ["حشائش", 0x8fd05a], wheat: ["قمح", 0xe8c04a], barley: ["شعير", 0xcdb56a], cotton: ["قطن", 0xffffff], hazelnut: ["بندق", 0x8a5a2b], potato: ["بطاطا", 0xb08a55], tomato: ["طماطم", 0xd93a2b] };
-  const growTime = (k) => ({ hazelnut: 300, pumpkin: 240, cotton: 225, tomato: 225, mush: 210, potato: 210, berry: 195, corn: 195 })[k] || 180, pots = new Map();
-  let server = null;
-  for (const k of ["wheat", "barley", "cotton", "hazelnut", "potato", "tomato"]) {
-    N[k] = ["🌾", C[k][0]];
-    SV[k] = `<path d="M15 30V12H17V30Z" fill="#6d9a3a"/><circle cx="16" cy="10" r="7" fill="#${C[k][1].toString(16).padStart(6, "0")}" stroke="#333"/>`;
-  }
-  N.planter = ["🪴", "حوض زراعة"];
-  SV.planter = '<path d="M5 14H27L24 28H8Z" fill="#8a5a30"/><path d="M5 14H27V18H5Z" fill="#3b2616"/>';
-  R.push(["planter", 1, { wood: 50 }]);
-  TIME.planter = 5;
-  const cat = CAT.find((c) => c[1].includes("bandage"));
-  if (cat) cat[1].push("planter");
-  const send = (p) => window.NET && NET.send({ farm: { id: p.id, k: p.k, x: p.x, y: p.y, z: p.z, g: p.g, n: p.n, own: p.own } });
-  const paint = (p) => {
-    p.plant.visible = !!p.k;
-    p.fruit.clear();
-    if (p.k) cropModel(p.fruit, p.k);
-  };
-  const add = (d) => {
-    const o = new THREE.Group();
-    o.position.set(d.x, d.y, d.z);
-    o.scale.setScalar(1.1);
-    mesh("box", 0x8a5a30, o, 0, 0.11, 0, 1, 0.22, 1);
-    mesh("box", 0x3b2616, o, 0, 0.23, 0, 0.86, 0.03, 0.86);
-    const plant = new THREE.Group(), fruit = new THREE.Group();
-    plant.position.y = 0.24;
-    o.add(plant);
-    plant.add(fruit);
-    scene.add(o);
-    const p = { ...d, o, plant, fruit };
-    pots.set(d.id, p);
-    paint(p);
-  };
-  const z0 = window.ZOO;
-  window.ZOO = (m) => {
-    const d = m.farm;
-    if (!d) return z0 ? z0(m) : false;
-    if (typeof d.id != "string" || d.k && !C[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return true;
-    if (d.del) {
-      const q = pots.get(d.id);
-      if (q) { scene.remove(q.o); pots.delete(d.id); }
-      return true;
-    }
-    const p = pots.get(d.id), v = { id: d.id, k: d.k || "", y: +d.y || 0, x: d.x, z: d.z, g: +d.g || 0, n: +d.n || 0, own: String(d.own) };
-    if (!p) add(v);
-    else if (v.n >= p.n) {
-      const changed = p.k !== v.k;
-      Object.assign(p, v);
-      if (changed) paint(p);
-    }
-    return true;
-  };
-  const me_ = () => String(S.pid || (window.P2P && P2P.id) || "me");
-  const rc = new THREE.Raycaster(), mid = new THREE.Vector2(0, 0), box = new THREE.Box3(), at = new THREE.Vector3();
-  const near = () => {
-    rc.setFromCamera(mid, cam);
-    let best = 5, found;
-    for (const p of pots.values()) {
-      if (Math.hypot(p.x - S.x, p.z - S.z) > 4) continue;
-      box.min.set(p.x - 0.65, p.y, p.z - 0.65);
-      box.max.set(p.x + 0.65, p.y + (p.k ? 1.1 : 0.4), p.z + 0.65);
-      if (!rc.ray.intersectBox(box, at)) continue;
-      const d = at.distanceTo(rc.ray.origin);
-      if (d < best) { best = d; found = p; }
-    }
-    return found;
-  };
-  let lifted = 0;
-  const lift_ = (p) => {
-    if (performance.now() - lifted < 900) return;
-    lifted = performance.now();
-    if (p.own != me_()) return say("هذا الحوض ليس لك");
-    scene.remove(p.o);
-    pots.delete(p.id);
-    window.NET && NET.send({ farm: { id: p.id, del: 1, x: p.x, z: p.z } });
-    give("planter", 1);
-    if (p.k) give(p.k, p.g >= 1 ? 3 : 1);
-    say(p.k ? "رجع الحوض والزرعة إلى حقيبتك" : "رجع الحوض إلى حقيبتك");
-    ui();
-  };
-  const take_ = (k, n) => { pay({ [k]: n }); if (!inv[k]) delete inv[k]; };
-  const bar = document.createElement("div");
-  bar.style.cssText = "position:fixed;left:8px;top:26%;z-index:20;display:none;flex-direction:column;gap:5px;direction:rtl;max-height:45%;overflow-y:auto";
-  document.body.append(bar);
-  let ty = 0;
-  bar.addEventListener("touchstart", (e) => ty = e.touches[0].clientY, { passive: true });
-  bar.addEventListener("touchmove", (e) => { bar.scrollTop += ty - e.touches[0].clientY; ty = e.touches[0].clientY; e.preventDefault(); e.stopPropagation(); }, { passive: false });
-  const button = (fn) => {
-    const b = document.createElement("button");
-    b.style.cssText = "padding:8px 12px;border-radius:10px;border:0;background:#2e7d32;color:#fff;font-size:14px;flex-shrink:0";
-    b.onclick = () => { fn(); ui(); };
-    bar.append(b);
-    return b;
-  };
-  const info = button(() => {});
-  let placedAt = 0;
-  const HALF = 0.55, WALL = /wall|door|window|fence/;
-  const spot = () => {
-    const far = pitch < -0.15 ? Math.max(1.6, Math.min(4, 1.6 / Math.tan(-pitch))) : 2.7;
-    let x = S.x - Math.sin(yaw) * far, z = S.z - Math.cos(yaw) * far;
-    const feet = H(S.x, S.z) + (window.JY || 0) + LIFT;
-    let y = Math.max(H(x, z), 0), tile = null;
-    for (const o of built) {
-      if (!/floor|found|roof/.test(o.k) || !o.g3 || Math.abs(o.x - x) > 1.5 || Math.abs(o.z - z) > 1.5) continue;
-      const top = o.g3.position.y + 0.14;
-      if (top > y && top < feet + 1.8) { y = top; tile = o; }
-    }
-    /* يتركب في وسط الأرضية */
-    if (tile) { x = tile.x + (x < tile.x ? -0.7 : 0.7); z = tile.z + (z < tile.z ? -0.7 : 0.7); }
-    const walls = built.filter((o) => WALL.test(o.k) && o.g3 && o.g3.position.y < y + 0.8 && o.g3.position.y + 3 > y + 0.2);
-    const local = (o, px, pz) => {
-      const c = Math.cos(o.r), n = Math.sin(o.r), dx = px - o.x, dz = pz - o.z;
-      return { c, n, u: dx * c - dz * n, v: dx * n + dz * c };
-    };
-    const touches = (o) => { const l = local(o, x, z); return Math.abs(l.u) < 1.5 + HALF - 0.05 && Math.abs(l.v) < HALF + 0.17; };
-    /* يلتصق بجانب الجدار ولا يدخل فيه */
-    for (const o of walls) {
-      if (!touches(o)) continue;
-      const l = local(o, x, z), side = local(o, S.x, S.z).v >= 0 ? 1 : -1, d = side * (HALF + 0.19) - l.v;
-      x += l.n * d;
-      z += l.c * d;
-    }
-    const through = walls.some((o) => {
-      const a = local(o, S.x, S.z), b = local(o, x, z);
-      return a.v * b.v < 0 && Math.abs(a.u + (b.u - a.u) * a.v / (a.v - b.v)) < 1.5;
-    });
-    const busy = through || walls.some(touches) || [...pots.values()].some((p) => Math.abs(p.x - x) < 1.12 && Math.abs(p.z - z) < 1.12 && Math.abs(p.y - y) < 1.5);
-    const no = window.NOBUILD(x, z);
-    return { x, y, z, no, busy: busy || no };
-  };
-  const gm = new THREE.MeshBasicMaterial({ color: 0x3aff6a, transparent: true, opacity: 0.45, depthWrite: false });
-  const ghost = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.27, 1.1), gm);
-  ghost.visible = false;
-  scene.add(ghost);
-  const putBtn = document.createElement("button");
-  putBtn.textContent = "✔ ضع الحوض";
-  putBtn.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:62%;z-index:25;display:none;padding:12px 26px;border:0;border-radius:24px;background:#2e7d32;color:#fff;font-size:17px";
-  document.body.append(putBtn);
-  let shownAt = 0;
-  putBtn.onclick = () => { if (performance.now() - shownAt > 400) place_(); };
-  (function aimLoop() {
-    requestAnimationFrame(aimLoop);
-    ghost.visible = held == "planter" && inv.planter > 0 && !dead && document.querySelector("#start").style.display == "none";
-    if (ghost.visible && putBtn.style.display == "none") shownAt = performance.now();
-    putBtn.style.display = ghost.visible ? "block" : "none";
-    if (!ghost.visible) return;
-    const p = spot();
-    ghost.position.set(p.x, p.y + 0.135, p.z);
-    gm.color.setHex(p.busy ? 0xff3a3a : 0x3aff6a);
-  })();
-  const place_ = () => {
-    if (performance.now() - placedAt < 900 || !(inv.planter > 0)) return;
-    placedAt = performance.now();
-    const { x, y, z, busy, no } = spot();
-    if (no) return say(window.NOMSG);
-    if (busy) return say("لا يمكن وضعه هنا: جدار أو حوض آخر");
-    take_("planter", 1);
-    if (!inv.planter) held = "";
-    const d = { id: Math.random().toString(36).slice(2, 10), k: "", x, y, z, g: 0, n: 0, own: me_() };
-    add(d);
-    send(d);
-    ui();
-  };
-  const hit0 = attack;
-  attack = () => {
-    if (held == "planter") return;
-    if (held == "hammer") {
-      const p = near();
-      if (p) return lift_(p);
-    }
-    hit0();
-  };
-  const sow = Object.keys(C).map((k) => [k, button(() => {
-    const p = near();
-    if (!p || p.k || !inv[k]) return;
-    take_(k, 1);
-    Object.assign(p, { k, g: 0, own: me_(), n: p.n + 1 });
-    paint(p);
-    send(p);
-  })]);
-  const reap = button(() => {
-    const p = near();
-    if (!p || !p.k || p.g < 1 || p.own != me_()) return;
-    give(p.k, 3);
-    say("+3 " + C[p.k][0]);
-    Object.assign(p, { k: "", g: 0, n: p.n + 1 });
-    paint(p);
-    send(p);
-  });
-  let last = Date.now(), beat = 0;
-  setInterval(() => {
-    const now = Date.now(), dt = (now - last) / 1000;
-    last = now;
-    if (server !== CUR) { server = CUR; pots.forEach((p) => scene.remove(p.o)); pots.clear(); }
-    beat++;
-    for (const p of pots.values()) {
-      if (p.k) p.g = Math.min(1, p.g + dt / growTime(p.k));
-      p.plant.scale.setScalar(0.25 + 0.75 * p.g);
-      p.o.visible = Math.hypot(p.x - S.x, p.z - S.z) < 90;
-      if (beat % 33 == 0 && p.own == me_()) send(p);
-    }
-    const playing = !dead && document.querySelector("#start").style.display == "none", p = playing && near();
-    let any = false;
-    const show = (b, on) => { b.style.display = on ? "" : "none"; any = any || on; };
-    for (const [k, b] of sow) {
-      show(b, !!p && !p.k && inv[k] > 0);
-      b.textContent = "🌱 ازرع " + C[k][0] + " (" + (inv[k] | 0) + ")";
-    }
-    show(info, !!p);
-    show(reap, !!p && p.g >= 1 && p.own == me_());
-    reap.textContent = "✂️ احصد";
-    if (p) info.textContent = !p.k ? "حوض فارغ" : C[p.k][0] + ": " + (p.g >= 1 ? "جاهزة" : "باقي " + Math.ceil((1 - p.g) * growTime(p.k)) + "ث");
-    bar.style.display = any ? "flex" : "none";
-  }, 150);
-})();
-</script>
-<style>
-#shopui{position:fixed;right:6px;top:4px;width:min(40vw,250px);height:min(90vh,340px);z-index:100000;display:none;direction:rtl;background:#0b2545f2;border-radius:14px;padding:6px}
-body.shopping #panel{width:min(56vw,390px)!important;right:auto!important;margin:0!important}
-#shopui .shopbox{position:static!important;transform:none!important;translate:none!important;width:100%!important;height:100%!important;max-height:none!important;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:max-content;align-content:start;gap:5px!important;overflow-y:auto!important;padding:6px!important;font-size:13px}
-#shopui .shopbox button{font-size:13px!important}
-#shopx{position:absolute;bottom:-14px;left:-6px;width:34px;height:34px;border-radius:50%;border:0;background:#d33;color:#fff}
-#shopgo{position:fixed;left:50%;translate:-50%;top:30%;z-index:31;display:none;padding:12px 22px;border:0;border-radius:26px;background:#1f6fd0;color:#fff;font-size:17px}
-</style>
-<script>
-/* واجهة المتاجر وأيقونات المزروعات */
-(function () {
-  const P = (d, f) => `<path d="${d}" fill="${f}"/>`, C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#0004"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 4}" fill="#fff8"/>`;
-  const leaf = P("M16 9Q22 1 29 5Q25 13 16 9Z", "#4e9a35") + P("M16 9Q10 2 3 6Q8 14 16 9Z", "#66b444");
-  const ear = (c) => P("M15 31Q17 22 16 14H18Q19 22 17 31Z", "#a98d35") + [4, 8, 12, 16].map((y) => `<ellipse cx="13" cy="${y + 2}" rx="2.6" ry="4" transform="rotate(-35 13 ${y + 2})" fill="${c}"/><ellipse cx="21" cy="${y + 2}" rx="2.6" ry="4" transform="rotate(35 21 ${y + 2})" fill="${c}"/>`).join("") + P("M17 0Q20 4 17 8Q14 4 17 0Z", c);
-  const blades = (a, b) => P("M6 30Q8 16 3 7Q12 15 12 30Z", a) + P("M11 30Q12 12 17 2Q19 17 17 30Z", b) + P("M17 30Q20 15 29 8Q23 19 23 30Z", a);
-  Object.assign(SV, {
-    wheat: ear("#f0bd3a"),
-    barley: ear("#d8c47a") + P("M13 10L5 0M21 10L29 0", 'none" stroke="#d8c47a'),
-    corn: P("M16 2Q25 8 22 24Q16 30 10 24Q7 8 16 2Z", "#f6cc2f") + P("M12 8H20M11 12H21M11 16H21M11 20H21M16 4V27", 'none" stroke="#c9920f') + P("M5 12Q8 26 16 31Q6 30 5 12Z", "#5e9c33") + P("M27 12Q25 26 16 31Q28 29 27 12Z", "#78b944"),
-    pumpkin: `<ellipse cx="16" cy="19" rx="14" ry="11" fill="#e2741b"/><ellipse cx="16" cy="19" rx="8" ry="11.5" fill="#f08c28"/><ellipse cx="16" cy="19" rx="3" ry="11.5" fill="#fba13e"/>` + P("M14 9Q14 4 19 2L21 4Q17 6 18 9Z", "#5c7a2a"),
-    mush: P("M12 16H20L22 29Q16 32 10 29Z", "#f1e6cf") + P("M2 17Q5 3 16 3Q27 3 30 17Q16 22 2 17Z", "#b5673a") + C(10, 11, 2, "#f3d9b8") + C(21, 9, 1.6, "#f3d9b8"),
-    tomato: C(16, 19, 12, "#dc2e1c") + P("M16 12L9 8L14 7L16 2L18 7L23 8Z", "#3f8a2c"),
-    berry: leaf + C(10, 17, 6, "#4350c8") + C(22, 17, 6, "#3c47b5") + C(16, 25, 6.5, "#5563d8"),
-    hazelnut: leaf + P("M6 17Q16 9 26 17Q26 27 16 31Q6 27 6 17Z", "#a86a30") + P("M6 17Q16 9 26 17Q16 21 6 17Z", "#d9b27a") + P("M11 21Q11 26 15 28", 'none" stroke="#fff7" stroke-width="2'),
-    potato: P("M5 19Q3 8 15 7Q29 6 29 17Q28 28 16 27Q7 28 5 19Z", "#bd9157") + C(12, 14, 1.2, "#7a5a2e") + C(21, 19, 1.2, "#7a5a2e") + C(14, 22, 1, "#7a5a2e"),
-    cotton: P("M15 31V20H17V31Z", "#7a5230") + P("M5 19L16 30L27 19L16 23Z", "#8a5a30") + C(10, 15, 7, "#f7f5ee") + C(22, 15, 7, "#f2f0e8") + C(16, 9, 7.5, "#fff"),
-    hemp: [-75, -40, 0, 40, 75].map((a) => `<path d="M16 24Q11 14 16 2Q21 14 16 24Z" fill="#4f9a34" transform="rotate(${a} 16 24)"/>`).join("") + P("M15 23H17V31H15Z", "#3c7426"),
-    grass: blades("#5e9c33", "#86c84a")
-  });
-
-  const make = (tag, id, parent) => { const e = document.createElement(tag); if (id) e.id = id; parent.append(e); return e; };
-  const ov = make("div", "shopui", document.body), right = make("div", "", ov);
-  right.style.height = "100%";
-  const x_ = make("button", "shopx", ov), go = make("button", "shopgo", document.body);
-  x_.textContent = "✕";
-  go.textContent = "🛒 افتح المتجر";
-  let open = null;
-  const panel_ = document.querySelector("#panel");
-  const hide = () => {
-    if (!open) return;
-    open.style.display = "none";
-    document.body.append(open);
-    open = null;
-    ov.style.display = "none";
-    document.body.classList.remove("shopping");
-  };
-  const close_ = () => { hide(); close(); };
-  const near = () => [...document.querySelectorAll(".shopbox")].find((b) => Math.hypot(S.x - b.dataset.x, S.z - b.dataset.z) < 2.8);
-  x_.onclick = close_;
-  go.onclick = () => {
-    const b = near();
-    if (!b) return;
-    attacking = false;
-    mx = my = 0;
-    open = b;
-    right.append(b);
-    document.body.classList.add("shopping");
-    ov.style.display = "block";
-    /* الحقيبة الحقيقية للاعب */
-    window.FURN = null;
-    tab = "inv";
-    panel_.style.display = "flex";
-    ui();
-  };
-  setInterval(() => {
-    const playing = !dead && document.querySelector("#start").style.display == "none";
-    if (open && panel_.style.display != "flex") hide();
-    if (open && (!playing || Math.hypot(S.x - open.dataset.x, S.z - open.dataset.z) > 3.5)) close_();
-    go.style.display = playing && !open && near() ? "block" : "none";
-    for (let i = res.length - 1; i >= 0; i--)
-      if (Math.hypot(res[i].g.position.x, res[i].g.position.z) < 32) { scene.remove(res[i].g); res.splice(i, 1); }
-  }, 300);
-})();
-</script>
-<script>
-/* منع البناء على بعد 20 متر من منطقة المتاجر والمدن الأربع */
-window.NOMSG = "ممنوع البناء: ابتعد 20 متراً على الأقل عن المتاجر والمدن";
-window.NOBUILD = (x, z) => Math.hypot(Math.max(Math.abs(x) - 28, 0), Math.max(Math.abs(z) - 28, 0)) < 20 || RTOWNS.some(([a, b]) => Math.hypot(x - a, z - b) < 52);
-{
-  const tNB = target;
-  target = function (k) {
-    const t = tNB.apply(this, arguments);
-    if (t && t.o && NOBUILD(t.o.x, t.o.z)) { t.ok = false; t.why = NOMSG; }
-    return t;
-  };
-}
-</script>
 </body></html>
