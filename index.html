@@ -5073,9 +5073,12 @@ const arrowWall = (a, b) => {
     const cost = Object.fromEntries(Object.entries(c).map(([m, v]) => [m, v * q])), one = mats.includes(k), d = k == "arrow" ? 1 : one ? 3 : TIME[k];
     pay(cost);
     const rate = k == "powder" ? 10 : k != "rocket" && (AMMO[k] || k == "ammo") ? 5 : 0;
-    if (rate) S.q.push({ k, g: rate, left: n * q * (k == "powder" ? 2 : 1), n: Math.ceil(n * q * (k == "powder" ? 2 : 1) / rate), d: 1, t: 1, f: at == "furnace" });
+    if (rate) S.q.push({ k, g: rate, left: n * q, n: Math.ceil(n * q / rate), d: 1, t: 1, f: at == "furnace" });
     else if (k == "rocket") S.q.push({ k, g: 1, n: n * q, d: 10, t: 10, f: at == "furnace" });
     else S.q.push({ k, g: one ? 1 : n, n: one ? n * q : q, d, t: d, f: at == "furnace" });
+    const job = S.q[S.q.length - 1];
+    job.c = { ...cost };
+    job.all = job.left ?? job.n;
     ui();
   };
   KEYS.push("lr");
@@ -5911,6 +5914,7 @@ const arrowWall = (a, b) => {
     craft0(w, n, c, at_, q);
     if (S.q.length > before) {
       pay({ [p]: need });
+      S.q[S.q.length - 1].c[p] = need;
       ui();
     }
   };
@@ -8913,6 +8917,48 @@ R.forEach((r) => { r[1] = r[0] == "powder" || (window.AMMOKEYS || []).includes(r
       o.stop(t + 0.17);
     }
   };
+}
+</script>
+<script>
+/* قائمة التصنيع أسفل الحقيبة مع الإلغاء */
+{
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed;left:8px;right:8px;bottom:6px;z-index:60;display:none;gap:6px;overflow-x:auto;direction:rtl";
+  document.body.append(bar);
+  const cancel = (j) => {
+    const at = S.q.indexOf(j);
+    if (at < 0) return;
+    const r = R.find((x) => x[0] == j.k), rest = j.all ? (j.left ?? j.n) / j.all : 1;
+    const cost = j.c || (r ? Object.fromEntries(Object.entries(r[2]).map(([m, v]) => [m, v * (j.left ?? j.n) / r[1]])) : {});
+    S.q.splice(at, 1);
+    for (const m in cost) {
+      const v = Math.floor(cost[m] * (j.c ? rest : 1));
+      if (v > 0) give(m, v);
+    }
+    say("أُلغي التصنيع ورجعت الموارد");
+    save();
+    ui();
+  };
+  let sig = "";
+  setInterval(() => {
+    const panel = document.querySelector("#panel"), on = panel.style.display == "flex" && panel.classList.contains("iv") && S.q.length;
+    bar.style.display = on ? "flex" : "none";
+    if (!on) return void (sig = "");
+    const now = S.q.map((j) => j.k + (j.left ?? j.n)).join();
+    if (now != sig) {
+      sig = now;
+      bar.replaceChildren(...S.q.map((j) => {
+        const b = document.createElement("button");
+        b.style.cssText = "flex:none;padding:8px 12px;border:0;border-radius:10px;background:#333e;color:#fff;font-size:13px";
+        b.onclick = () => cancel(j);
+        return b;
+      }));
+    }
+    S.q.forEach((j, i) => {
+      const count = j.left ?? (j.d && j.n > 1 ? j.n : 1);
+      bar.children[i].textContent = "✖ " + N[j.k][1] + " ×" + count + " · " + Math.ceil(j.t) + "ث";
+    });
+  }, 250);
 }
 </script>
 </body></html>
