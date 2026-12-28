@@ -1,7 +1,17 @@
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000, MAX = +process.env.MAX_PLAYERS || 50;
-const WORLD = (process.env.WORLD || 'world').replace(/[^\w-]/g, '') || 'world';
-const DB = path.join(process.env.DATA_DIR || __dirname, WORLD + '.json');
+const DIR = process.env.DATA_DIR || __dirname, STATE = path.join(DIR, 'wipes.json');
+// مدة الوايب بالأيام لكل من X1 و X2 و X3
+const DAYS = (process.env.WIPE_DAYS || '14,7,4').split(',').map(Number), DAY = 86400000;
+let ST = {};
+if (fs.existsSync(STATE)) ST = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+const keep = () => fs.writeFileSync(STATE, JSON.stringify(ST));
+for (const i of [1, 2, 3]) ST[i] = ST[i] || { n: 0, at: Date.now() };
+keep();
+const BASE = (process.env.WORLD || 'world').replace(/[^\w-]/g, '') || 'world';
+const DB = path.join(DIR, BASE + '.json');
+const wid = i => ST[i].n ? BASE + '-w' + ST[i].n : BASE;
+const wids = () => JSON.stringify([1, 2, 3].map(wid));
 const blank = () => ({ b: {}, p: {}, cut: {}, gone: [] });
 let W = { 1: blank(), 2: blank(), 3: blank() };
 if (fs.existsSync(DB)) W = JSON.parse(fs.readFileSync(DB, 'utf8'));
@@ -14,11 +24,13 @@ const ICONS = { '/icon-192.png': Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAMAAAADACA
 const MANIFEST = JSON.stringify({ id: '/', name: 'جزيرة الصمود', short_name: 'الجزيرة', description: 'لعبة بقاء جماعية على جزيرة', lang: 'ar', dir: 'rtl', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'landscape', background_color: '#101a45', theme_color: '#101a45',
   icons: [192, 512].map(n => ({ src: '/icon-' + n + '.png', sizes: n + 'x' + n, type: 'image/png', purpose: 'any' })) });
 const SW = "self.addEventListener('fetch', () => {});";
-const WIPE = WORLD === 'world' ? '' : `<script>try { if (localStorage.getItem('wid') !== '${WORLD}') { Object.keys(localStorage).forEach(k => k === 'surv-ui' || localStorage.removeItem(k)); localStorage.setItem('wid', '${WORLD}'); } } catch (e) {}</script>`;
+const WIPE = () => `<script>try { const ids = ${wids()}; ids.forEach((id, x) => { const i = x + 1, old = localStorage.getItem('wid' + i) || localStorage.getItem('wid'); if (id !== 'world' && old !== id) Object.keys(localStorage).forEach(k => (k === 'surv5-srv' + i || k === 'surv-bought-' + i || k.startsWith('surv-heli-' + i + '-') || (k.startsWith('jzsb-') && k.endsWith('-' + i))) && localStorage.removeItem(k)); localStorage.setItem('wid' + i, id); }); setInterval(() => fetch('/wid').then(r => r.text()).then(t => t !== JSON.stringify(ids) && location.reload()).catch(() => {}), 30000); } catch (e) {}</script>`;
+const TIMER = `<script>(() => { let end = {}; const poll = () => fetch('/counts').then(r => r.json()).then(d => { for (const i in d) end[i] = d[i].left < 0 ? 0 : Date.now() + d[i].left; }).catch(() => {}); poll(); setInterval(poll, 30000);
+setInterval(() => document.querySelectorAll('#mbtn button[onclick^="join("]').forEach(b => { const e = end[b.getAttribute('onclick').match(/\\d/)[0]]; if (!e) return; let t = b.querySelector('.wl'); if (!t) { t = document.createElement('div'); t.className = 'wl'; t.style.cssText = 'font-size:12px;direction:rtl'; b.append(t); } const m = Math.max(0, Math.floor((e - Date.now()) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; const v = '⏳ الوايب بعد ' + (d ? d + ' يوم و' + h + ' ساعة' : h + ' ساعة و' + m % 60 + ' دقيقة'); if (t.textContent !== v) t.textContent = v; }), 500); })();</script>`;
 const HEAD = '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#101a45">';
 const HTML = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const at = [/<head(\s[^>]*)?>/i, /<meta[^>]*>/i, /<!doctype[^>]*>/i].find(r => r.test(HTML));
-const PAGE = (at ? HTML.replace(at, m => m + HEAD + WIPE) : HEAD + WIPE + HTML) + `
+const PAGE = (at ? HTML.replace(at, m => m + HEAD + '<!--WIPE-->') : HEAD + '<!--WIPE-->' + HTML) + `
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>`;
@@ -28,14 +40,15 @@ const server = http.createServer((q, r) => {
   if (u === '/manifest.json') return send_file('application/manifest+json; charset=utf-8', MANIFEST);
   if (u === '/apk') return send_file('text/html; charset=utf-8', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD + '<title>جزيرة الصمود</title></head><body><a href="/">افتح اللعبة</a><script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script></body></html>');
   if (u === '/.well-known/assetlinks.json') return send_file('application/json', '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"app.railway.up.island_server_production_6c424ea6.twa","sha256_cert_fingerprints":["6B:A5:04:89:1F:EF:C5:8E:FC:9A:8A:80:39:11:A8:D1:1D:2A:40:D8:7B:5E:CE:C8:49:49:15:10:30:B0:13:4E"]}}]');
+  if (u === '/wid') return send_file('text/plain', wids());
   if (u === '/sw.js') return send_file('text/javascript', SW);
   if (ICONS[u]) return send_file('image/png', ICONS[u]);
   if (q.url === '/counts') {
     r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return r.end(JSON.stringify(Object.fromEntries([1, 2, 3].map(i => [i, { n: rooms[i].length, max: MAX }]))));
+    return r.end(JSON.stringify(Object.fromEntries([1, 2, 3].map(i => [i, { n: rooms[i].length, max: MAX, left: DAYS[i - 1] > 0 ? Math.max(0, ST[i].at + DAYS[i - 1] * DAY - Date.now()) : -1 }]))));
   }
   r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  r.end(PAGE);
+  r.end(PAGE.replace('<!--WIPE-->', () => WIPE() + TIMER));
 });
 function record(w, m) {
   const gone = u => { delete w.b[u]; delete w.p[u]; w.gone.push(String(u)); if (w.gone.length > 20000) w.gone.shift(); };
@@ -51,7 +64,8 @@ function record(w, m) {
 const send = (c, m) => c.readyState === 1 && c.send(JSON.stringify(m));
 new WebSocketServer({ server, maxPayload: 256 * 1024 }).on('connection', (c, q) => {
   const id = +new URL(q.url, 'http://x').searchParams.get('room');
-  const room = rooms[id], w = W[id];
+  const room = rooms[id];
+  let w = W[id];
   if (!room) return c.close();
   if (room.length >= MAX) return c.close(4000, 'full');
   room.push(c);
@@ -63,13 +77,28 @@ new WebSocketServer({ server, maxPayload: 256 * 1024 }).on('connection', (c, q) 
     cut: Object.entries(w.cut).map(([k, e]) => [k, e - now]),
     p: Object.entries(w.p).map(([u, p]) => [u, p.x, p.z, p.l, p.exp ? p.exp - now : 0]) } });
   c.on('message', d => {
-    let m; try { m = JSON.parse(d); record(w, m); } catch { return; }
+    let m; try { if (!room.includes(c)) return; m = JSON.parse(d); record(w, m); } catch { return; }
     for (const o of room) if (o !== c) send(o, m);
   });
   c.on('close', () => {
+    if (!room.includes(c)) return;
     const wasHost = room[0] === c;
     room.splice(room.indexOf(c), 1);
     if (wasHost && room[0]) send(room[0], { promote: 1 });
   });
 });
+const checkWipes = () => {
+  for (const i of [1, 2, 3]) {
+    const len = DAYS[i - 1] * DAY;
+    if (!(len > 0) || Date.now() < ST[i].at + len) continue;
+    ST[i] = { n: ST[i].n + 1, at: ST[i].at + Math.floor((Date.now() - ST[i].at) / len) * len };
+    keep();
+    W[i] = blank();
+    dirty = true;
+    save();
+    for (const c of rooms[i].splice(0)) c.terminate();
+  }
+};
+checkWipes();
+setInterval(checkWipes, 60000);
 server.listen(PORT, () => console.log('http://localhost:' + PORT));
