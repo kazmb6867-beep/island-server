@@ -921,7 +921,7 @@ function load(i) {
   d.b.forEach((o) => { if (o.k == "bed" && !o.by) o.by = ME; place(o); });
   (d.p || []).forEach(([x, z, l, u, e]) => {
     drop(x, z, l, true);
-    Object.assign(piles[piles.length - 1], { u, exp: e });
+    Object.assign(piles[piles.length - 1], { u, exp: Math.min(e || Infinity, Date.now() + LOOT_LIFE) });
   });
   GONE = new Set(d.g || []);
   return true;
@@ -991,7 +991,7 @@ function die() {
   S.mag = {};
   {
     drop(S.x, S.z, bag, true);
-    piles[piles.length - 1].exp = Date.now() + 12e5;
+    piles[piles.length - 1].exp = Date.now() + LOOT_LIFE;
     piles[piles.length - 1].u = "grave:" + (window.DPOSE|0) + "-" + Math.random().toString(36).slice(2, 10);
     if (joined) diff();
   }
@@ -2117,6 +2117,7 @@ function door() {
   return o && o.k == "door" && Math.hypot(o.x - S.x, o.z - S.z) < 2.2 ? o : null;
 }
 const piles = [];
+const LOOT_LIFE = 6e5; /* كل لوت على الأرض يختفي بعد 10 دقائق */
 function drop(x, z, loot, own) {
   if (!own) {
     for (const k in loot) if (!GUN[k] && k != "mask") loot[k] = Math.ceil(loot[k] * RATE);
@@ -2127,7 +2128,7 @@ function drop(x, z, loot, own) {
   mesh("cyl", 8018488, g, 0, 0.66, 0, 0.14, 0.2, 0.14);
   mesh("cyl", 14267754, g, 0, 0.7, 0, 0.17, 0.05, 0.17);
   scene.add(g);
-  piles.push({ g, loot, own });
+  piles.push({ g, loot, own, exp: Date.now() + LOOT_LIFE });
 }
 setInterval(() => {
   for (let i = piles.length - 1; i >= 0; i--) {
@@ -3745,7 +3746,7 @@ var joined = 0;
         const p = piles[piles.length - 1];
         p.u = u;
         p.own = false;
-        if (left) p.exp = Date.now() + left;
+        if (left) p.exp = Date.now() + Math.min(left, LOOT_LIFE);
         kp[u] = 1;
       }
     }
@@ -4234,7 +4235,7 @@ var joined = 0;
           tx({ slk: f });
           if (Object.keys(p.lt).length) {
             drop(p.x, p.z, { ...p.lt }, true);
-            Object.assign(piles[piles.length - 1], { exp: Date.now() + 12e5, u: "grave:" + Math.random().toString(36).slice(2, 10) });
+            Object.assign(piles[piles.length - 1], { exp: Date.now() + LOOT_LIFE, u: "grave:" + Math.random().toString(36).slice(2, 10) });
             diff2();
           }
           save();
