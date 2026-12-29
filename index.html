@@ -4556,7 +4556,7 @@ var joined = 0;
         handModel();
         hand.children.filter((o) => o.name == "fp").forEach((o) => hand.remove(o));
         const c = new THREE.Group();
-        hand.children.slice(k == "bow" ? 6 : 3).forEach((m) => c.add(m.clone()));
+        hand.children.slice(0).forEach((m) => c.add(m.clone()));
         if (had === void 0)
             delete inv[k];
         held = mine;
@@ -4564,53 +4564,23 @@ var joined = 0;
         handModel();
         return c;
     }, holdIt2 = function (g, h) {
-        if (!N[h])
-            h = "";
+        if (!N[h]) h = "";
         const key = h + (M3[h] ? 1 : 0);
-        if (g.userData.h === key)
-            return;
+        if (g.userData.h === key) return;
         g.userData.h = key;
-        if (g.userData.it)
-            g.remove(g.userData.it);
+        if (g.userData.it) g.remove(g.userData.it);
         const it = g.userData.it = new THREE.Group();
-        it.position.set(-0.45, 1.22, 0.66);
         g.add(it);
-        const arm = g.children[4];
-        arm.position.set(-0.45, 1.2, h ? 0.26 : 0);
-        arm.rotation.x = h ? -1.35 : 0;
-        const two = !!GUN[h] || h == "rock" || h == "bow";
-        [4, 5].forEach((n, i) => {
-            const m = g.children[n], x = i ? 0.4 : -0.4, up = h && (!i || two);
-            if (!up) {
-                m.position.set(x, 1.05, 0);
-                m.rotation.set(0, 0, 0);
-                return;
-            }
-            const c2 = i ? -0.7 : 0;
-            m.rotation.set(-1.25, 0, c2);
-            const d = new THREE.Vector3(0, -1, 0).applyEuler(m.rotation);
-            m.position.set(x, 1.32, 0).addScaledVector(d, 0.32);
-        });
-        if (!h) {
-            for (const x of [0.12, 0.64])
-                mesh("box", 14725258, it, x, 0.04, 0.2, 0.13, 0.13, 0.45);
-            return;
-        }
-        if (h == "rock") {
-            mesh("rock", 9146259, it, 0.3, 0.12, 0.3, 0.24, 0.2, 0.2);
-            return;
-        }
+        if (!h) return;
+        if (h == "rock") { handRock(it, 0, 0, 0, 0.17); return; }
         const c = heldCopy2(h);
         c.rotation.y = Math.PI;
         c.updateMatrixWorld(true);
         const bb = new THREE.Box3();
-        c.traverseVisible((o) => {
-            if (o.isMesh)
-                bb.expandByObject(o);
-        });
+        c.traverseVisible((o) => { if (o.isMesh) bb.expandByObject(o); });
         if (!bb.isEmpty()) {
             const m = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3());
-            c.position.set(0.05 - m.x, (z.y > z.z ? z.y * 0.3 : 0.05) - m.y, z.z * 0.2 - m.z);
+            c.position.set(-m.x, (z.y > z.z ? z.y * 0.3 : 0.03) - m.y, z.z * 0.25 - m.z);
         }
         it.add(c);
     }, hitPlayer2 = function (range, dm, pel = 1, far2 = 0) {
@@ -4671,7 +4641,7 @@ var joined = 0;
                 hear(n, x, z);
             return;
         }
-        if (m.T > S.day + S.t + 0.01) {
+        if (m.T > S.day + S.t + 0.01 || (m.au && host && Math.abs(m.T - S.day - S.t) > 0.002)) {
             S.day = Math.floor(m.T);
             S.t = m.T % 1;
         }
@@ -4825,11 +4795,7 @@ var joined = 0;
                 u.t0 = 0;
             else if (!u.t0)
                 u.t0 = Date.now();
-            const f = u.t0 ? (Date.now() - u.t0) % 650 / 650 : 0, sw = Math.sin(Date.now() / 110);
-            it.visible = !!p.h || p.a;
-            const hv = p.h && p.h != "rock";
-            it.position.y = (hv ? 1.14 : 0.98) + (p.h == "rock" ? (f < 0.6 ? f / 0.6 : f < 0.76 ? 1 - (f - 0.6) / 0.16 : 0) * 0.7 : 0) + (moved && !hv ? Math.abs(sw) * 0.06 : 0);
-            it.position.z = (hv ? 0.6 : 0.25) + (!p.h && f ? Math.sin(f * Math.PI) * 0.35 : 0) + (moved && !hv ? sw * 0.08 : 0);
+            it.visible = !!p.h;
         }
         g.visible = !p.d;
         g.scale.y = p.s == 1 ? 0.72 : 1;
@@ -5477,7 +5443,7 @@ var joined = 0;
         if (!room)
             box.classList.remove("open");
         if (room) {
-            tx({ T: S.day + S.t });
+            tx({ T: S.day + S.t, au: host ? 0 : 1 });
             if (host ? host.open : conns.some((c) => c.open))
                 diff2();
             send_();
@@ -9645,7 +9611,7 @@ function make(){var R=actx.sampleRate,b=actx.createBuffer(1,R*6,R),d=b.getChanne
  for(i=0;i<d.length;i++){x+=.03*(Math.random()*2-1-x);d[i]=x*3*Math.min(1,i/R,(d.length-i)/R)}
  var s=actx.createBufferSource();s.buffer=b;s.loop=true;g=actx.createGain();g.gain.value=0;s.connect(g);g.connect(actx.destination);s.start()}
 setInterval(function(){var n=Date.now()/1000;power+=((blowing(n)?.8+.2*Math.sin(n*.9):0)-power)*.04;window.WIND=power>.15?power:0;
- if(!actx||actx.state!='running')return;if(!g)make();g.gain.setTargetAtTime(playing()?window.WIND*.6:0,actx.currentTime,.3)},100);
+ if(!actx||actx.state!='running')return;if(!g)return;g.gain.value=0},100);
 })();</script>
 <script>/* نظام الزراعة */
 (function () {
@@ -10486,15 +10452,20 @@ window.HUMAN=function(g){
 /* كل القيم المستخدمة تصل من اللاعب الآخر، فالحركة متزامنة */
 window.ANIM=function(g,p,moved){
  var j=g.userData.j;if(!j)return;
- var t=Date.now(),sit=p.vi>=0,crouch=p.s==1,prone=p.s==2,air=!sit&&(p.y||0)-(p.fy||0)>.25,gun=p.h&&p.h!="rock",
+ var t=Date.now(),sit=p.vi>=0,crouch=p.s==1,prone=p.s==2,air=!sit&&(p.y||0)-(p.fy||0)>.25,gun=!!GUN[p.h]||p.h=="bow",rock=p.h=="rock",
  w=moved?Math.sin(t/(crouch||prone?160:105)):0,breath=Math.sin(t/600)*.03,sw=p.a?Math.sin((t%650)/650*Math.PI):0;
  j.head.rotation.x=-(p.pt||0)*.6;
  j.legs.forEach(function(l,i){var d=i?-1:1;
   l.hip.rotation.x=sit?-1.45:air?(i?.3:-.7):crouch?-.8+w*d*.35:w*d*(prone?.25:.65);
   l.knee.rotation.x=sit?1.45:air?.9:crouch?1.4:Math.max(0,-w*d)*(prone?.4:.9)});
  j.arms.forEach(function(a,i){var d=i?1:-1,x=w*d*.5+breath,e=-.2;
-  if(sit){x=-.9;e=-.5}else if(prone){x=-2.6+w*d*.3;e=-.3}else if(gun){x=-1.15-(p.pt||0)*.7;e=-.45}else if(p.h=="rock"&&i==0){x=-.6-sw*1.7;e=-.6}else if(!p.h&&p.a&&i==1){x=-sw*1.6;e=-.9+sw*.7}
-  a.sh.rotation.x=x;a.el.rotation.x=e;a.sh.rotation.z=d*.07});
+  if(sit){x=-.9;e=-.5}else if(prone){x=-2.6+w*d*.3;e=-.3}else if(gun){x=-1.15-(p.pt||0)*.7;e=-.45}else if(rock){x=-.75-sw*1.5;e=-.75}else if(p.h&&i==0){x=-.55-sw*1.6;e=-.7}else if(!p.h&&p.a&&i==1){x=-sw*1.6;e=-.9+sw*.7}
+  a.sh.rotation.x=x;a.el.rotation.x=e;a.sh.rotation.z=rock?-d*.27:gun&&i==1&&!sit&&!prone?-.45:d*.07});
+ var it=g.userData.it;if(!it||!p.h)return;
+ g.updateMatrixWorld(true);
+ var hp=function(i){return g.worldToLocal(j.arms[i].el.localToWorld(new THREE.Vector3(0,-.33,0)))};
+ it.position.copy(hp(0));if(rock)it.position.add(hp(1)).multiplyScalar(.5);
+ it.rotation.x=gun?-(p.pt||0):rock?0:sw*1.1;
 };
 /* ===== عدد اللاعبين على أزرار السيرفرات ===== */
 var counts=null;
@@ -10772,7 +10743,7 @@ window.WSND=function(n,x,z){
 setInterval(function(){if(P[held]||M[held])pool(held)},400);
 var a0=attack;attack=function(){
  var k=held,r=a0.apply(this,arguments),now=performance.now();
- if(M[k]&&held===k&&!gk&&now-(at[k]||0)>450){at[k]=now;setTimeout(function(){emit('m_'+k)},cool>1?620:0)}
+ if(M[k]&&k!='axe'&&k!='pick'&&held===k&&!gk&&now-(at[k]||0)>450){at[k]=now;setTimeout(function(){emit('m_'+k)},cool>1?620:0)}
  return r};
 })();</script>
 <script>(function(){
@@ -10883,4 +10854,41 @@ built.forEach(function(o){if(!o.g3||!RX.test(o.k))return;scene.remove(o.g3);o.g3
 /* تحرير ذاكرة القطع المحذوفة */
 setInterval(function(){live.forEach(function(g){if(g.parent)return;g.traverse(function(c){if(c.geometry&&c.geometry.userData.merged)c.geometry.dispose()});live.delete(g)})},5000);
 })();</script>
+<script>/* أصوات الرياح وجمع المواد ومرور الرصاص بنفس طريقة صوت التكسير */
+(function(){
+/* <audio> بملفات WAV مولّدة: يعمل حتى لو كان WebAudio صامتاً أو متوقفاً */
+var R=22050,P={};
+function clip(name,sec,lo,hi,env,peak){var n=R*sec|0,d=new Float32Array(n),a=0,c=0,pk=0,i,v=new DataView(new ArrayBuffer(44+n*2));
+ if(!env){var F=R,x=new Float32Array(n+F),k1=1-Math.exp(-6.283*550/R),k2=1-Math.exp(-6.283*120/R),l=0,m=0,h=0;
+  for(i=0;i<n+F;i++){l+=k1*(Math.random()*2-1-l);m+=k1*(l-m);h+=k2*(m-h);x[i]=m-h}
+  for(i=0;i<n;i++){var q=i<F?i/F:1,ph=6.283*i/n;d[i]=(q<1?x[i]*Math.sqrt(q)+x[n+i]*Math.sqrt(1-q):x[i])*(.72+.18*Math.sin(2*ph)+.1*Math.sin(5*ph+1));pk=Math.max(pk,Math.abs(d[i]))}}
+ else for(i=0;i<n;i++){var w=Math.random()*2-1,t=i/n,f=lo+(hi-lo)*Math.sin(Math.PI*t),k=1-Math.exp(-6.283*f/R);a+=k*(w-a);c+=k*.3*(a-c);d[i]=(a-c)*env(t);pk=Math.max(pk,Math.abs(d[i]))}
+ function str(o,x){for(var j=0;j<x.length;j++)v.setUint8(o+j,x.charCodeAt(j))}
+ str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,n*2,true);
+ for(i=0;i<n;i++)v.setInt16(44+i*2,d[i]/(pk||1)*peak*32767,true);
+ var u=URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}));
+ P[name]={i:0,l:[0,1,2].map(function(){var e=new Audio(u);e.preload="auto";return e})}}
+function play(name,vol){var p=P[name],e=p.l[p.i++%p.l.length];e.muted=false;e.volume=Math.max(0,Math.min(1,vol));try{e.currentTime=0}catch(x){}var q=e.play();if(q)q.catch(function(){e.ok=0})}
+/* رياح هادئة: حلقة 16 ثانية متصلة بلا فواصل، تعلو وتخفت ببطء */
+clip("wind",16,0,0,null,.16);
+clip("whiz",.35,900,5000,function(t){return Math.pow(Math.sin(Math.PI*t),4)},.4);
+clip("take",.22,500,3200,function(t){return Math.min(1,t*30)*Math.pow(1-t,3)*(.6+.4*Math.abs(Math.sin(t*25)))},.35);
+/* فتح الصوت مع أول لمسات (مطلوب في الهواتف) */
+function unlock(){for(var k in P)P[k].l.forEach(function(e){if(e.ok||!e.paused)return;e.muted=true;var q=e.play();if(q)q.then(function(){e.pause();e.muted=false;e.ok=1}).catch(function(){})})}
+["touchend","pointerup","click","keydown"].forEach(function(n){addEventListener(n,unlock,true)});
+var W=P.wind.l[0],wv=0;W.loop=true;
+setInterval(function(){var on=window.WIND&&!dead&&$("#start").style.display=="none"&&!document.hidden;
+ wv+=((on?Math.min(1,.5+window.WIND*.5):0)-wv)*(document.hidden?1:.04);
+ if(wv>.02){W.muted=false;W.volume=Math.min(1,wv);if(W.paused){var q=W.play();if(q)q.catch(function(){})}}else if(!W.paused&&W.ok!==0&&!on)W.pause()},100);
+var from=null,h0=hear;
+hear=function(n,x,z){
+ if(n=="loot"||n=="leaf"){play("take",.9);return}
+ if(n!="wz"){if(x!=null&&SFX[n]&&/^(gun|ak)$/.test(SFX[n][0]))from={x:x,z:z,t:Date.now()};return h0.apply(this,arguments)}
+ if(!from||dead||Date.now()-from.t>1500)return;
+ var dx=x-from.x,dz=z-from.z,L=dx*dx+dz*dz;if(L<9)return;
+ var t=Math.max(0,Math.min(1,((S.x-from.x)*dx+(S.z-from.z)*dz)/L)),px=from.x+dx*t-S.x,pz=from.z+dz*t-S.z,d=Math.hypot(px,pz);
+ if(d>5||t*Math.sqrt(L)<3)return;
+ play("whiz",1-d/6)};
+})();
+</script>
 </body></html>
