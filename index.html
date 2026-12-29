@@ -1602,12 +1602,43 @@ function handRock(parent, x, y, z, size) {
   return m;
 }
 let runK = 0;
+/* كف مفتوح على جانب الصخرة وأصابع تلتف حولها */
+function gripArm(root, side) {
+  const skin = mat(14263678), sleeve = mat(5201210), V = (a, b, c) => new THREE.Vector3(a, b, c);
+  const limb = (a, b, r1, r2, m) => {
+    const d = b.clone().sub(a), o = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, d.length(), 8), m);
+    o.position.copy(a).addScaledVector(d, 0.5);
+    o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    root.add(o);
+  };
+  const ball = (v, x, y, z) => {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), skin);
+    o.position.copy(v); o.scale.set(x, y, z); root.add(o);
+  };
+  /* نقطة على سطح الصخرة: الزاوية 0 من الجانب وتزيد نحو الأمام */
+  const at = (a, y, R) => V(side * Math.cos(a) * R, y, -0.72 - Math.sin(a) * R);
+  const palm = at(-0.15, -0.02, 0.205), wrist = V(side * 0.235, -0.075, -0.66), E = V(side * 0.42, -0.44, -0.32), M = wrist.clone().lerp(E, 0.55);
+  limb(M, wrist, 0.052, 0.034, skin);
+  limb(E, M, 0.07, 0.062, sleeve);
+  ball(wrist, 0.034, 0.034, 0.034);
+  limb(wrist, palm, 0.034, 0.04, skin);
+  ball(palm, 0.028, 0.062, 0.05);
+  for (let i = 0; i < 4; i++) {
+    const y = 0.045 - i * 0.031, s = (1.5 - i) * 0.008, r = i == 3 ? 0.012 : 0.0145;
+    const pts = [at(0, y - 0.01, 0.197), at(0.32, y + s, 0.193), at(0.62, y + s * 1.6, 0.188), at(0.9, y + s * 2, 0.18)];
+    for (let k = 0; k < 3; k++) limb(pts[k], pts[k + 1], r, r * 0.9, skin);
+    pts.forEach((v) => ball(v, r, r, r));
+  }
+  const a = at(-0.3, 0.035, 0.205), b = at(0, 0.11, 0.175), c = at(0.35, 0.14, 0.135);
+  limb(a, b, 0.023, 0.018, skin); limb(b, c, 0.018, 0.013, skin);
+  ball(b, 0.018, 0.018, 0.018); ball(c, 0.013, 0.013, 0.013);
+}
 function twoHands(dt = 0) {
   const rock = held == "rock", on = (rock || !held) && !dead && !gk;
   hand.visible = !!held && !rock;
   if (!rg) {
     rg = new THREE.Group();
-    const st2 = handRock(rg, 0, 0, -0.72, 0.19);
+    const st2 = handRock(rg, 0, 0, -0.72, 0.17);
     const arms2 = [];
     for (const x of [-1, 1]) {
       const g = new THREE.Group();
@@ -1615,7 +1646,8 @@ function twoHands(dt = 0) {
       rg.add(g);
       arms2.push(g);
     }
-    rg.userData = { st: st2, arms: arms2 };
+    const grips = [-1, 1].map((x) => { const g = new THREE.Group(); gripArm(g, x); rg.add(g); return g; });
+    rg.userData = { st: st2, arms: arms2, grips };
     hand.parent.add(rg);
   }
   rg.visible = on;
@@ -1642,6 +1674,8 @@ function twoHands(dt = 0) {
   const bx2 = walk ? Math.sin(wk) * 0.025 : 0, by = walk ? -Math.abs(Math.cos(wk)) * 0.03 : Math.sin(performance.now() / 700) * 6e-3;
   const f = rsw, lift = f < 0.6 ? f / 0.6 : f < 0.76 ? 1 - (f - 0.6) / 0.16 * 1.45 : -0.45 * (1 - (f - 0.76) / 0.24), up = Math.max(0, lift), hit = Math.max(0, -lift) * 2, { st, arms } = rg.userData;
   st.visible = rock;
+  rg.userData.grips.forEach((g) => { g.visible = rock; g.position.set(0, 0, 0); });
+  arms.forEach((g) => g.visible = !rock);
   if (rock) {
     arms.forEach((g) => g.position.set(0, 0, 0));
     rg.position.set(bx2, -0.2 + by + up * 0.42 - hit * 0.12, up * 0.12 - hit * 0.35);
@@ -8192,21 +8226,21 @@ btn.onclick=function(){if(!thr&&!dead&&held=='rock'&&inv.rock)thr={t:0}};
 function release(){
  var d=cam.getWorldDirection(new THREE.Vector3()),p=new THREE.Vector3(.3,.05,-.6).applyMatrix4(cam.matrixWorld);
  if(BLK(cam.position,p))p.copy(cam.position);
- var a=[p.x,p.y,p.z,d.x*11,d.y*11+3,d.z*11];
+ var a=[p.x,p.y,p.z,d.x*19,d.y*19+3,d.z*19];
  if(!take1('rock',1))return;
  S.thrown=true;at=Date.now();held='';launch(a,true);if(window.NET)NET.send({rk:a});ui()}
 var th0=twoHands;twoHands=function(dt){
  if(thr&&(dead||held!='rock'))thr=null;
  if(thr){attacking=false;rsw=0}
  th0.apply(this,arguments);
- if(!rg)return;var u=rg.userData;u.arms[0].visible=true;
+ if(!rg)return;var u=rg.userData;
  if(!thr){u.st.position.set(0,0,-.72);return}
  thr.t+=dt||0;
- var up=Math.min(1,thr.t/.8),go=Math.max(0,Math.min(1,(thr.t-.9)/.35));up=up*up*(3-2*up);
+ var up=Math.min(1,thr.t/.22),go=Math.max(0,Math.min(1,(thr.t-.25)/.15));up=up*up*(3-2*up);
  var x=.12*up,y=.42*up-.2*go,z=.22*up-.7*go;
- u.arms[0].visible=false;u.arms[1].position.set(x,y,z);u.st.position.set(.22+x,y,-.72+z);
+ u.grips[0].visible=false;u.grips[1].position.set(x,y,z);u.st.position.set(.22+x,y,-.72+z);
  rg.position.set(0,-.2,0);rg.rotation.x=.35*up-.6*go;
- if(thr.t>=1.25){thr=null;u.st.position.set(0,0,-.72);release()}};
+ if(thr.t>=.4){thr=null;u.st.position.set(0,0,-.72);release()}};
 function land(q){
  var r={op:'drop',k:'rock',n:1,x:q.x,z:q.z};
  if(window.NET&&NET.client())NET.req(r);else{apply(r);save()}}
@@ -9221,7 +9255,6 @@ var ap0=apply;apply=function(r){
 };
 })();
 </script>
-<style>#pcount{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:15;display:none;background:#1b1a17bb;color:#fff;padding:3px 10px;border-radius:10px;font-size:12px;pointer-events:none;direction:rtl}</style>
 <script>
 /* ===== مجسم اللاعب وحركاته ===== */
 (function(){
@@ -9251,11 +9284,14 @@ window.ANIM=function(g,p,moved){
   if(sit){x=-.9;e=-.5}else if(prone){x=-2.6+w*d*.3;e=-.3}else if(gun){x=-1.15-(p.pt||0)*.7;e=-.45}else if(p.h=="rock"&&i==0){x=-.6-sw*1.7;e=-.6}else if(!p.h&&p.a&&i==1){x=-sw*1.6;e=-.9+sw*.7}
   a.sh.rotation.x=x;a.el.rotation.x=e;a.sh.rotation.z=d*.07});
 };
-/* ===== عدد اللاعبين في السيرفر ===== */
-var c=document.createElement("div");c.id="pcount";document.body.append(c);
-function poll(){var ws=window.WSK,m=ws&&ws.readyState==1&&/room=(\d)/.exec(ws.url);if(!m){c.style.display="none";return}
- fetch("/counts").then(function(r){return r.json()}).then(function(d){c.textContent="👥 "+d[m[1]].n+" / "+d[m[1]].max;c.style.display="block"}).catch(function(){})}
-setInterval(poll,4000);
+/* ===== عدد اللاعبين على أزرار السيرفرات ===== */
+var counts=null;
+function paint(){if(!counts)return;document.querySelectorAll('button[onclick^="join("]').forEach(function(b){
+ var i=(/\d/.exec(b.getAttribute("onclick"))||[])[0],d=counts[i];if(!d)return;
+ var e=b.querySelector(".pc");if(!e){e=document.createElement("span");e.className="pc";e.dir="ltr";e.style.cssText="display:block;margin-top:4px;font-size:13px";b.append(e)}
+ var t="👥 "+d.n+" / "+d.max;if(e.textContent!=t)e.textContent=t})}
+function poll(){var m=$("#start");if(m&&m.style.display=="none")return;fetch("/counts",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){counts=d;paint()}).catch(function(){})}
+poll();setInterval(poll,4000);setInterval(paint,500);
 /* تحديث نافذة الجثة عندما يأخذ لاعب آخر منها */
 setInterval(function(){if(bx&&bx.body)drawBox()},500);
 })();
