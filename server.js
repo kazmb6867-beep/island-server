@@ -53,6 +53,7 @@ const server = http.createServer((q, r) => {
 function record(w, m) {
   const gone = u => { delete w.b[u]; delete w.p[u]; w.gone.push(String(u)); if (w.gone.length > 20000) w.gone.shift(); };
   const has = u => w.gone.includes(String(u));
+  if (m.vc && typeof m.vc.drop === 'string') { w.drop = m.vc.drop; dirty = true; }
   if (m.del) gone(m.del);
   if (m.pd) gone(m.pd);
   if (m.b && m.b.u && !has(m.b.u) && !(w.b[m.b.u] && (w.b[m.b.u].v || 0) > (m.b.v || 0))) w.b[m.b.u] = m.b;
@@ -85,6 +86,7 @@ new WebSocketServer({ server, maxPayload: 256 * 1024 }).on('connection', (c, q) 
     f: Object.values(w.f || {}).map(({ at, ...f }) => ({ ...f, age: (Date.now() - at) / 1000 })),
     cut: Object.entries(w.cut).map(([k, e]) => [k, e - now]),
     p: Object.entries(w.p).map(([u, p]) => [u, p.x, p.z, p.l, p.exp ? p.exp - now : 0]) } });
+  if (w.drop) send(c, { vc: { drop: w.drop } });
   c.on('message', d => {
     let m; try { if (!room.includes(c)) return; m = JSON.parse(d); record(w, m); } catch { return; }
     for (const o of room) if (o !== c) send(o, m);
