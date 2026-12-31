@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><script>(function(){var L=[];function show(t){L.push(t);var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;top:0;max-height:45%;overflow:auto;z-index:2147483647;background:#b00;color:#fff;font:12px monospace;direction:ltr;padding:6px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent=L.slice(0,6).join('\n')}
 addEventListener('error',function(e){var t=e.target;if(t&&t.src)show('LOAD FAILED: '+t.src.slice(0,120));else if(e.message)show(e.message+' @ line '+e.lineno+':'+e.colno)},true);
-setTimeout(function(){var m=document.getElementById('mbtn');if(!m||!m.firstChild)show('STUCK: menu not built. THREE='+!!window.THREE+' size='+document.documentElement.innerHTML.length)},20000)})();</script>
+addEventListener('load',function(){setTimeout(function(){var m=document.getElementById('mbtn');if(!m||!m.firstChild)show('STUCK: menu not built. THREE='+!!window.THREE+' size='+document.documentElement.innerHTML.length)},8000)})})();</script>
 <script>
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent='';if(arguments.length)this.append.apply(this,arguments)};
 if(!Object.fromEntries)Object.fromEntries=function(a){var o={};Array.from(a).forEach(function(e){o[e[0]]=e[1]});return o};
