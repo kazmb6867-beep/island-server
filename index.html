@@ -3237,7 +3237,7 @@ let barT = null, barS = 0, RATE = 1;
 const NTOT = { wood: 200, stone: 400, sore: 250, ore: 200, hore: 100 };
 const DOORN = { tnt: [1, 3, 5, 15], c4: [1, 2, 2, 5], rocket: [1, 3, 4, 6] };
 const BW = { c4: [4, 7, 10, 15], tnt: [6, 10, 15, 25], snade: [20, 25, 30, 60] }, BF = { c4: [2, 4, 6, 8], tnt: [10, 15, 20, 30], snade: [50, 50, 50, 60] }, BD = [15, 20, 30, 35];
-const boomDmg = (o, type) => { if (o.k == "doorway") o = doorIn(o) || o; const T = /^(floor|basefloor)$/.test(o.k) ? BF : /^(wall|window|doorway|roof)$/.test(o.k) ? BW : null, n = T && T[type] ? T[type][o.l || 0] : type == "snade" && o.k == "door" ? BD[o.l || 0] : 0; return n ? hitBuild(o, maxHp(o) / n + 0.01) : boomDmg0(o, type); };
+const boomDmg = (o, type) => { if (o.k == "doorway") o = doorIn(o) || o; if (!/^(floor|basefloor|wall|window|doorway|roof|door)$/.test(o.k)) { const c = { c4: 3, rocket: 4, tnt: 6, snade: 10, nade: 20 }[type] || 10; return hitBuild(o, maxHp(o) / c + 0.01); } const T = /^(floor|basefloor)$/.test(o.k) ? BF : /^(wall|window|doorway|roof)$/.test(o.k) ? BW : null, n = T && T[type] ? T[type][o.l || 0] : type == "snade" && o.k == "door" ? BD[o.l || 0] : 0; return n ? hitBuild(o, maxHp(o) / n + 0.01) : boomDmg0(o, type); };
 const boomDmg0 = (o, type) => hitBuild(o, maxHp(o) / (o.k == "door" && DOORN[type] ? DOORN[type] : { c4: [4, 10, 20, 30], tnt: [4, 10, 20, 30], rocket: [1, 3, 10, 15], nade: [25, 80, 300, 500] }[type])[o.l || 0] + 0.01);
 /* الباب في الفتحة هو الهدف وليس إطاره */
 const doorIn = (w) => built.find((d) => d.k == "door" && d.dr && Math.abs(d.x - w.x) < 0.1 && Math.abs(d.z - w.z) < 0.1 && Math.abs((d.g3 ? d.g3.position.y : 0) - (w.g3 ? w.g3.position.y : 0)) < 1);
@@ -5485,6 +5485,12 @@ var joined = 0;
         }
         /* إذا لم يصل صوت من المايك نعيد بناء الالتقاط بسياق جديد */
         if (cap && Date.now() - Math.min(cap.last, cap.sound) > 3000) {
+            if (!window.MRAW) {
+                window.MRAW = 1;
+                const old = mic;
+                navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then((m) => { if (mic !== old) return m.getTracks().forEach((t) => t.stop()); old.getTracks().forEach((t) => t.stop()); mic = m; }).catch(() => { });
+                say("المايك صامت، أعيد تشغيله");
+            }
             vStop();
             try {
                 window.MCTX && window.MCTX.close();
@@ -6349,7 +6355,7 @@ const arrowWall = (a, b) => {
     }
     const base = { a9: 150, a45: 180, a12: 300, a556: 400, a762: 450, a308: 600 };
     for (const k in GUN)
-        P[k] = GUN[k][1] == "rocket" ? 1e3 : base[GUN[k][1]] + Math.round(GUN[k][7] / 10) * 5; N.snade=["🧶","لاصقة دائرية"]; R.push(["snade",1,{powder:50,rope:10,cloth:10}]); TIME.snade=30; P.snade=250; {const c=CAT.find((c)=>c[1].includes("grenade")||c[1].includes("arrow")); c&&c[1].push("snade");} const ball=()=>{const g=new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,14,10),new THREE.MeshLambertMaterial({color:0xcbb58c}))); for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.51,0.035,6,24),new THREE.MeshLambertMaterial({color:0x6b4a2a}));t.rotation.set(i*1.05,i*0.7,0);g.add(t);} return g;}; setTimeout(()=>{M3.snade=ball();},1500); window.throwSticky=()=>{ if(cool>0||!inv.snade||NOGUN())return; cool=1; inv.snade--; if(!inv.snade)delete inv.snade; ui(); const m=ball(); m.scale.setScalar(0.25); m.position.set(.2,-.15,-.8).applyMatrix4(cam.matrixWorld); scene.add(m); const v=new THREE.Vector3(0,0,-13).applyQuaternion(cam.quaternion); v.y+=3; const ray=new THREE.Raycaster(); let stuck=null,done=false,last=performance.now(); const boomIt=()=>{done=true;scene.remove(m);const at=m.position.clone();window.KIND&&KIND('snade');if(window.NET&&NET.send)NET.send({vc:{bk:'snade'}});explode(at); if(window.NET&&NET.send)NET.send({boom:[at.x,at.y,at.z],ns:1}); if(stuck&&built.includes(stuck)){ const near=built.filter((o)=>o!==stuck&&/wall|door|window|floor|roof/.test(o.k)&&Math.hypot(o.x-stuck.x,o.z-stuck.z)<3.5&&Math.abs((o.g3?o.g3.position.y:0)-(stuck.g3?stuck.g3.position.y:0))<1).sort((a,b)=>Math.hypot(a.x-at.x,a.z-at.z)-Math.hypot(b.x-at.x,b.z-at.z))[0]; for(const w of [stuck,near]) if(w&&built.includes(w)){const d=w.k=="doorway"&&doorIn(w)||w; boomDmg(d,"snade");} } if(Math.hypot(at.x-S.x,at.z-S.z)<3&&!SAFE(S.x,S.z))S.hp-=20;}; const step=(now)=>{const dt=Math.min(0.05,(now-last)/1000);last=now; if(done||stuck)return; v.y-=12*dt; const d=v.clone().multiplyScalar(dt),len=d.length(); ray.set(m.position,d.clone().normalize()); ray.far=len+0.15; const list=built.filter((o)=>o.g3&&/wall|door|window|floor|roof/.test(o.k)&&Math.hypot(o.x-m.position.x,o.z-m.position.z)<8); const h=ray.intersectObjects(list.map((o)=>o.g3),true)[0]; if(h){let q=h.object;while(q.parent&&q.parent!==scene)q=q.parent; stuck=list.find((o)=>o.g3===q); m.position.copy(h.point); setTimeout(boomIt,3000); return;} m.position.add(d); m.rotation.x+=dt*6; const gy=H(m.position.x,m.position.z)+0.13; if(m.position.y<gy){m.position.y=gy;setTimeout(boomIt,3000);return;} requestAnimationFrame(step);}; requestAnimationFrame(step); };
+        P[k] = GUN[k][1] == "rocket" ? 1e3 : base[GUN[k][1]] + Math.round(GUN[k][7] / 10) * 5; N.snade=["🧶","لاصقة دائرية"]; R.push(["snade",1,{powder:50,rope:10,cloth:10}]); TIME.snade=30; P.snade=250; P.tnt=350; {const c=CAT.find((c)=>c[1].includes("grenade")||c[1].includes("arrow")); c&&c[1].push("snade");} const ball=()=>{const g=new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,14,10),new THREE.MeshLambertMaterial({color:0xcbb58c}))); for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.51,0.035,6,24),new THREE.MeshLambertMaterial({color:0x6b4a2a}));t.rotation.set(i*1.05,i*0.7,0);g.add(t);} return g;}; setTimeout(()=>{M3.snade=ball();},1500); window.throwSticky=()=>{ if(cool>0||!inv.snade||NOGUN())return; cool=1; inv.snade--; if(!inv.snade)delete inv.snade; ui(); const m=ball(); m.scale.setScalar(0.25); m.position.set(.2,-.15,-.8).applyMatrix4(cam.matrixWorld); scene.add(m); const v=new THREE.Vector3(0,0,-13).applyQuaternion(cam.quaternion); v.y+=3; const ray=new THREE.Raycaster(); let stuck=null,done=false,last=performance.now(); const boomIt=()=>{done=true;scene.remove(m);const at=m.position.clone();window.KIND&&KIND('snade');if(window.NET&&NET.send)NET.send({vc:{bk:'snade'}});explode(at); if(window.NET&&NET.send)NET.send({boom:[at.x,at.y,at.z],ns:1}); if(stuck&&built.includes(stuck)){ const near=built.filter((o)=>o!==stuck&&/wall|door|window|floor|roof/.test(o.k)&&Math.hypot(o.x-stuck.x,o.z-stuck.z)<3.5&&Math.abs((o.g3?o.g3.position.y:0)-(stuck.g3?stuck.g3.position.y:0))<1).sort((a,b)=>Math.hypot(a.x-at.x,a.z-at.z)-Math.hypot(b.x-at.x,b.z-at.z))[0]; for(const w of [stuck,near]) if(w&&built.includes(w)){const d=w.k=="doorway"&&doorIn(w)||w; boomDmg(d,"snade");} } if(Math.hypot(at.x-S.x,at.z-S.z)<3&&!SAFE(S.x,S.z))S.hp-=20;}; const step=(now)=>{const dt=Math.min(0.05,(now-last)/1000);last=now; if(done||stuck)return; v.y-=12*dt; const d=v.clone().multiplyScalar(dt),len=d.length(); ray.set(m.position,d.clone().normalize()); ray.far=len+0.15; const list=built.filter((o)=>o.g3&&/wall|door|window|floor|roof/.test(o.k)&&Math.hypot(o.x-m.position.x,o.z-m.position.z)<8); const h=ray.intersectObjects(list.map((o)=>o.g3),true)[0]; if(h){let q=h.object;while(q.parent&&q.parent!==scene)q=q.parent; stuck=list.find((o)=>o.g3===q); m.position.copy(h.point); setTimeout(boomIt,3000); return;} m.position.add(d); m.rotation.x+=dt*6; const gy=H(m.position.x,m.position.z)+0.13; if(m.position.y<gy){m.position.y=gy;setTimeout(boomIt,3000);return;} requestAnimationFrame(step);}; requestAnimationFrame(step); };
     const mats = ["arrow", "metal", "sulfur", "coal", "powder", "hqm", "fuel", "cloth", ...Object.keys(AMMO)];
     craft = (k, n, c, at, q = 1) => {
         var _a;
@@ -7051,7 +7057,7 @@ const arrowWall = (a, b) => {
 })();
 </script>
 <script>(() => {
-  const SP = [["car", 12, 4], ["car", 150, 0], ["car", -150, 0], ["heli", -14, -6]], V = [], OFF = { car: [[-0.45, 0.55, 0], [0.45, 0.55, 0], [-0.45, 0.55, 0.9], [0.45, 0.55, 0.9]], heli: [[-0.4, 0.7, -0.5], [0.4, 0.7, -0.5], [-0.4, 0.7, 0.5], [0.4, 0.7, 0.5]] };
+  const SP = [["car", 12, 4], ["car", 150, 0], ["car", -150, 0], ["heli", -14, -6]], V = [], OFF = { car: [[-0.45, 0.55, 0], [0.45, 0.55, 0], [-0.45, 0.55, 0.9], [0.45, 0.55, 0.9]], heli: [[-0.4, 0.7, -0.5], [0.4, 0.7, -0.5], [-0.4, 0.7, 0.5], [0.4, 0.7, 0.5], [0, 0.7, 0.9]] };
   const ground = (v) => Math.max(H(v.x, v.z), 0);
   /* تصادم المركبات مع المباني: نقاط حول المركبة تُفحص مع كل قطعة */
   const SHAPE = (v) => v.k == "heli" ? { h: 2.6, pts: [[0, 0], [1.6, 0], [-1.6, 0], [0, 0.9], [0, -0.9], [2.8, 0]] } : { h: 1.6, pts: [[0, 0], [1.6, 0.8], [1.6, -0.8], [-1.6, 0.8], [-1.6, -0.8], [0, 0.8], [0, -0.8]] };
@@ -7204,6 +7210,7 @@ const arrowWall = (a, b) => {
   }
   for (let c = 0; c < 30; c++) SP.push(["heli", 0, 0]);
   for (let c = 0; c < 20; c++) SP.push(["car", 0, 0]);
+  for (let c = 0; c < 10; c++) SP.push(["mini", 0, 0]);
   const mk = ([k, x, z]) => {
     const g = new THREE.Group(), P = (c, a, b, d, w, h, l) => mesh("box", c, g, a, b, d, w, h, l), spin = [];
     if (k == "car") {
@@ -7232,9 +7239,21 @@ const arrowWall = (a, b) => {
         }
       }
       for (const [a, , d] of OFF.car) P(3357252, a, 0.72, d + 0.25, 0.55, 0.5, 0.12);
+    } else if (k == "mini") {
+      const rs = 0x6e3b27, dk = 0x222222;
+      for (const a of [-0.8, 0.8]) { P(rs, a, 0.08, 0, 0.1, 0.1, 2.4); P(rs, a * 0.8, 0.28, -0.6, 0.08, 0.45, 0.08); P(rs, a * 0.8, 0.28, 0.6, 0.08, 0.45, 0.08); }
+      P(rs, 0, 0.5, 0, 1.4, 0.1, 1.5);
+      for (const a of [-0.4, 0.4]) { P(dk, a, 0.68, -0.4, 0.55, 0.14, 0.55); P(dk, a, 1.05, -0.12, 0.55, 0.7, 0.12); P(rs, a * 1.5, 1.45, 0.15, 0.07, 1.8, 0.07); }
+      P(0x8a2a1c, 0, 0.75, -0.95, 0.7, 0.45, 0.25); P(rs, 0, 1.0, 0.45, 0.7, 0.9, 0.55); P(dk, 0, 2.0, 0.15, 0.14, 0.9, 0.14);
+      for (const a of [-0.2, 0.2]) P(rs, a, 1.0, 2.0, 0.07, 0.07, 2.8);
+      for (let z = 1; z < 3.4; z += 0.5) P(rs, 0, 1.0, z, 0.45, 0.05, 0.05);
+      const top = new THREE.Group(), tail = new THREE.Group(); top.position.set(0, 2.45, 0.15); tail.position.set(0.3, 1.0, 3.4); g.add(top, tail);
+      mesh("box", dk, top, 0, 0, 0, 4.8, 0.04, 0.2); mesh("box", 0xc9a227, top, 2.3, 0.005, 0, 0.3, 0.05, 0.21); mesh("box", 0xc9a227, top, -2.3, 0.005, 0, 0.3, 0.05, 0.21);
+      mesh("box", 0x8a2a1c, tail, 0, 0, 0, 0.04, 1.1, 0.12);
+      spin.push(top, tail);
     } else spin.push(...heliModel(g, 0x55602a));
     scene.add(g);
-    V.push({ k, g, spin, home: [x, z] });
+    V.push({ k: k == "mini" ? "heli" : k, mini: k == "mini", g, spin, home: [x, z] });
   };
   SP.forEach(mk);
   const reset = () => V.forEach((v) => {
@@ -7357,15 +7376,15 @@ const arrowWall = (a, b) => {
   const shop = document.createElement("div");
   shop.style.cssText = "position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:30;display:none;gap:8px;direction:rtl";
   document.body.append(shop);
-  [["car", "🚗 سيارة", 500], ["heli", "🚁 مروحية", 750]].forEach(([kind, name, price]) => {
+  [["car", "🚗 سيارة", 500], ["heli", "🚁 مروحية", 750], ["mini", "🚁 مروحية صغيرة (راكبان)", 350]].forEach(([kind, name, price]) => {
     const b = document.createElement("button");
     b.textContent = name + " — " + price + " ⚙️";
     b.style.cssText = "padding:10px 14px;background:#1f6fd0;color:#fff;border:0;border-radius:10px";
     b.onclick = () => {
-      const free = V.map((v, i) => i).filter((i) => V[i].k == kind && V[i].home[0] == 5000 && V[i].x > 4000);
+      const free = V.map((v, i) => i).filter((i) => V[i].k == (kind == "mini" ? "heli" : kind) && !!V[i].mini == (kind == "mini") && V[i].home[0] == 5000 && V[i].x > 4000);
       if (!free.length) {
         grow(V.length + 1);
-        V.forEach((v, i) => v.k == kind && v.home[0] == 5000 && v.x > 4000 && free.push(i));
+        V.forEach((v, i) => v.k == (kind == "mini" ? "heli" : kind) && !!v.mini == (kind == "mini") && v.home[0] == 5000 && v.x > 4000 && free.push(i));
       }
       const i = free.length ? free[Math.floor(Math.random() * free.length)] : -1;
       if ((inv.scrap || 0) < price) return say("الخردة لا تكفي");
@@ -7529,6 +7548,32 @@ const arrowWall = (a, b) => {
     });
   };
   requestAnimationFrame(glide);
+  const TK = () => "trunk-" + KEY(), trunks = () => { try { return JSON.parse(localStorage.getItem(TK())) || {}; } catch (e) { return {}; } };
+  const tbtn = document.createElement("button"), tui = document.createElement("div"); let ti = -1;
+  tbtn.textContent = "📦 صندوق المروحية"; tbtn.style.cssText = "position:fixed;left:50%;translate:-50%;bottom:90px;z-index:20;display:none;padding:10px 16px;border-radius:10px";
+  tui.style.cssText = "position:fixed;inset:6px;z-index:100001;display:none;overflow-y:auto;background:#111e;color:#fff;border-radius:12px;padding:8px;direction:rtl";
+  document.body.append(tbtn, tui);
+  const trkSave = (i, t) => { const all = trunks(); all[i] = t; try { localStorage.setItem(TK(), JSON.stringify(all)); } catch (e) {} };
+  const nm = (k) => (N[k] ? N[k][0] + " " + N[k][1] : k);
+  const draw = () => {
+    const t = trunks()[ti] || {};
+    tui.innerHTML = "";
+    const add = (parent, text, fn) => { const b = document.createElement("button"); b.textContent = text; b.style.cssText = "min-height:42px;border-radius:8px;background:#333;color:#fff;border:1px solid #777"; b.onclick = fn; parent.append(b); };
+    const grid = (title) => { const l = document.createElement("p"), d = document.createElement("div"); l.textContent = title; d.style.cssText = "display:grid;grid-template-columns:repeat(6,1fr);gap:4px"; tui.append(l, d); return d; };
+    add(tui, "✕ إغلاق", () => tui.style.display = "none");
+    const top = grid("الصندوق (18 خانة) — اضغط للأخذ"), bot = grid("حقيبتك — اضغط للوضع");
+    const move = (k, out) => { const cur = trunks()[ti] || {};
+      if (out) { if (!cur[k]) return; inv[k] = (inv[k] || 0) + cur[k]; delete cur[k]; }
+      else { if (!inv[k] || (!cur[k] && Object.keys(cur).length >= 18)) return; cur[k] = (cur[k] || 0) + inv[k]; delete inv[k]; if (held == k) held = ""; }
+      trkSave(ti, cur); window.NET && NET.send({ vc: { trk: [ti, cur] } }); save(); ui(); draw(); };
+    const keys = Object.keys(t);
+    for (let n = 0; n < 18; n++) add(top, keys[n] ? nm(keys[n]) + " " + t[keys[n]] : "", () => keys[n] && move(keys[n], 1));
+    Object.keys(inv).filter((k) => inv[k] > 0 && typeof inv[k] == "number").forEach((k) => add(bot, nm(k) + " " + inv[k], () => move(k, 0)));
+  };
+  const vin = window.VOICE_IN;
+  window.VOICE_IN = function (m) { if (m && m.trk) { trkSave(m.trk[0], m.trk[1]); if (tui.style.display == "block") draw(); return; } return vin && vin.apply(this, arguments); };
+  tbtn.onclick = () => { ti = near(); if (ti < 0) return; tui.style.display = "block"; draw(); };
+  setInterval(() => { const i = me < 0 && !dead ? near() : -1; tbtn.style.display = i >= 0 && V[i].k == "heli" && !V[i].mini ? "block" : "none"; if (i < 0) tui.style.display = "none"; }, 300);
   window.VEH = { apply, seatPos, state: () => ({ vi: me, vs: seat, veh: me >= 0 && seat == 0 ? pack(me) : 0 }) };
   setInterval(() => {
     if (!CUR || !window.NET || NET.client() || !window.VV) return;
@@ -7581,7 +7626,7 @@ const arrowWall = (a, b) => {
     const i = near();
     if (i < 0 || performance.now() - swAt < 700) return;
     swAt = performance.now();
-    const used = Object.values(((_a = window.P2P) == null ? void 0 : _a.o) || {}).filter((p) => p.vi === i).map((p) => p.vs), s = [0, 1, 2, 3].find((s2) => !used.includes(s2));
+    const used = Object.values(((_a = window.P2P) == null ? void 0 : _a.o) || {}).filter((p) => p.vi === i).map((p) => p.vs), s = OFF[V[i].k].slice(0, V[i].mini ? 2 : 5).map((_, n) => n).find((s2) => !used.includes(s2));
     if (s == null) return say("المركبة ممتلئة");
     me = i;
     seat = s;
@@ -11501,7 +11546,8 @@ var st=[[0,0],[0,0]];
 var cross=document.createElement('div');cross.textContent='+';cross.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:300 40px sans-serif;text-shadow:0 0 3px #000;pointer-events:none';ui_.appendChild(cross);
 var rig=new THREE.Group();(function(){function M(t,c,x,y,z,a,b,d){var m=mesh(t,c,rig,x,y,z,a,b,d);return m}
  M('cyl',0x4b5320,0,-.2,-.5,.09,.26,.09).rotation.x=Math.PI/2;M('cyl',0x2f3318,0,-.2,-.66,.05,.08,.05).rotation.x=Math.PI/2;M('box',0xc62d22,0,-.2,-.48,.11,.11,.025);M('box',0x1b1b1b,0,-.27,-.42,.16,.05,.22);
- [-1,1].forEach(function(q){M('box',0x22252b,q*.22,-.24,-.48,.3,.025,.04).rotation.y=q*.5;M('cyl',0x111111,q*.34,-.21,-.55,.03,.06,.03);var h=new THREE.Group();h.position.set(q*.34,-.17,-.55);rig.add(h);mesh('box',0xbbbbbb,h,0,0,0,.24,.004,.022);(rig.props=rig.props||[]).push(h)})})();
+ [-1,1].forEach(function(q){M('box',0x22252b,q*.22,-.24,-.48,.3,.025,.04).rotation.y=q*.5;M('cyl',0x111111,q*.34,-.21,-.55,.03,.06,.03);var h=new THREE.Group();h.position.set(q*.34,-.17,-.55);rig.add(h);mesh('box',0xbbbbbb,h,0,0,0,.24,.004,.022);(rig.props=rig.props||[]).push(h);mesh('box',0xbbbbbb,h,0,0,0,.022,.004,.24);var w=M('box',0x4b5320,q*.3,-.235,-.43,.34,.012,.13);w.rotation.y=q*.3;M('box',0x2f3318,q*.47,-.21,-.4,.012,.06,.11)});
+  M('cyl',0x8a8f94,0,-.2,-.74,.022,.09,.022).rotation.x=Math.PI/2;[-1,1].forEach(function(q){M('box',0x2f3318,q*.065,-.2,-.36,.05,.008,.07);M('box',0x2f3318,0,-.2+q*.065,-.36,.008,.05,.07)})})();
 [].forEach.call(ui_.querySelectorAll('.j'),function(j,n){var k=j.firstChild,id=null;
  function set(x,y){st[n]=[x,y];k.style.transform='translate('+x*45+'px,'+y*45+'px)'}
  function mv(e){var r=j.getBoundingClientRect();set(Math.max(-1,Math.min(1,(e.clientX-r.left-70)/55)),Math.max(-1,Math.min(1,(e.clientY-r.top-70)/55)))}
@@ -11528,11 +11574,11 @@ var last=0,E=new THREE.Euler,Q=new THREE.Quaternion;
 function tick(t){if(!D)return;requestAnimationFrame(tick);
  var dt=Math.min(.05,(t-last)/1000);last=t;D.age+=dt;mx=my=0;
  if(dead){end();return}
- var L=st[0],Rt=st[1],g=D.g,p=g.position,old=p.clone(),th=.5-L[1]*.5,k=Math.min(1,dt*7);
+ var L=st[0],Rt=st[1],g=D.g,p=g.position,old=p.clone(),up=Rt[1]<-.9,th=.5-L[1]*.5,k=Math.min(1,dt*7);
  /* موازنة ذاتية: ترك العصا يوقف الدرون */
- D.yaw-=L[0]*2*dt;g.quaternion.slerp(Q.setFromEuler(E.set(Rt[1]*.5,D.yaw,-Rt[0]*.5,'YXZ')),k);
+ D.yaw-=L[0]*2*dt;g.quaternion.slerp(Q.setFromEuler(E.set(up?.45:Rt[1]*.5,D.yaw,-Rt[0]*.5,'YXZ')),k);
  var sy=Math.sin(D.yaw),cy=Math.cos(D.yaw),f=-Rt[1]*14,r=Rt[0]*14,m=Math.min(1,dt*3);
- D.v.x+=(-sy*f+cy*r-D.v.x)*m;D.v.z+=(-cy*f-sy*r-D.v.z)*m;D.v.y+=(-L[1]*7-D.v.y)*Math.min(1,dt*4);p.addScaledVector(D.v,dt);
+ D.v.x+=(-sy*f+cy*r-D.v.x)*m;D.v.z+=(-cy*f-sy*r-D.v.z)*m;D.v.y+=((up?8:0)-L[1]*7-D.v.y)*Math.min(1,dt*4);p.addScaledVector(D.v,dt);
  var d=Math.hypot(p.x-S.x,p.z-S.z),gy=H(p.x,p.z)+.15,speed=D.v.length();
  if(d>120){p.x=S.x+(p.x-S.x)/d*120;p.z=S.z+(p.z-S.z)/d*120}
  if(p.y<gy){if(D.age>1&&speed>6){boom(D);return}p.y=gy;D.v.set(D.v.x*.8,0,D.v.z*.8);E.setFromQuaternion(g.quaternion,'YXZ');g.quaternion.setFromEuler(E.set(0,E.y,0,'YXZ'))}
@@ -11543,10 +11589,10 @@ function tick(t){if(!D)return;requestAnimationFrame(tick);
 /* كاميرا FPV: اليد تختفي واللاعب يبقى مكانه */
 var draw=ren.render;ren.render=function(sc,c){
  if(!D||sc!==scene||c!==cam)return draw.apply(this,arguments);
- var P=cam.position.clone(),q=cam.quaternion.clone(),hv=hand.visible;hand.visible=false;D.g.visible=false;
+ var P=cam.position.clone(),q=cam.quaternion.clone(),hv=hand.visible,cv=cam.children.map(function(o){var v=o.visible;o.visible=false;return v});hand.visible=false;D.g.visible=false;
  cam.position.copy(D.g.position);cam.quaternion.copy(D.g.quaternion).multiply(Q.setFromEuler(E.set(.25,0,0,'YXZ')));cam.updateMatrixWorld();
  rig.position.copy(cam.position);rig.quaternion.copy(cam.quaternion);rig.props.forEach(function(h){h.rotation.y+=1.9});scene.add(rig);
- var r=draw.apply(this,arguments);scene.remove(rig);cam.position.copy(P);cam.quaternion.copy(q);cam.updateMatrixWorld();hand.visible=hv;D.g.visible=true;return r};
+ var r=draw.apply(this,arguments);scene.remove(rig);cam.position.copy(P);cam.quaternion.copy(q);cam.updateMatrixWorld();hand.visible=hv;cam.children.forEach(function(o,i){o.visible=cv[i]});D.g.visible=true;return r};
 /* الدرون في يد اللاعب */
 var hm=handModel;handModel=function(){var before=shown;hm.apply(this,arguments);if(held!='drone'||before===shown)return;hand.clear();
  var h=new THREE.Group();hand.add(h);realArm(h,1,.15,-.3,-.72,.44,-.55,-.38);var m=model();m.scale.setScalar(.5);m.position.set(.12,-.22,-.72);m.rotation.y=.4;h.add(m)};shown=null;
@@ -11568,4 +11614,11 @@ var n=0;setInterval(function(){
  if(G&&++n%5==0)sync(G);
  for(var k in others){var o=others[k];if(Date.now()-o.t>2000){mute(o);scene.remove(o.g);delete others[k]}else if(o.f)hum(o,o.g.position,1);else mute(o)}},100);
 })();</script>
+<script>(function(){var box=null,y=0,v=0,t=0,moved=0,raf;
+function find(e){for(var n=e;n&&n!==document.body;n=n.parentElement){if(n.scrollHeight>n.clientHeight+4&&n.textContent.indexOf('إعدادات الرسومات')>-1)return n}return null}
+addEventListener('touchstart',function(e){cancelAnimationFrame(raf);box=find(e.target);if(box){y=e.touches[0].clientY;t=e.timeStamp;v=moved=0}},{capture:true,passive:true});
+addEventListener('touchmove',function(e){if(!box||document.body.classList.contains('ed'))return;var c=e.touches[0].clientY,d=y-c;moved+=Math.abs(d);box.scrollTop+=d;v=d/Math.max(8,e.timeStamp-t)*16;y=c;t=e.timeStamp;e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false});
+addEventListener('touchend',function(e){var b=box;box=null;if(!b||moved<8)return;e.preventDefault();e.stopImmediatePropagation();(function g(){if(Math.abs(v)<.4)return;b.scrollTop+=v;v*=.95;raf=requestAnimationFrame(g)})()},{capture:true,passive:false});
+})();</script>
+<script>setTimeout(function(){var bar=document.getElementById('bar');var b=[].find.call(document.querySelectorAll('button'),function(x){return x.textContent.indexOf('الوضع الأصلي')>-1});if(b&&bar){b.style.width='auto';bar.appendChild(b)}},1500)</script>
 </body></html>
